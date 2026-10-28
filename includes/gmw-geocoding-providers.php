@@ -476,14 +476,14 @@ class GMW_LocationIQ_Geocoder extends GMW_Geocoder {
 	 *
 	 * @var string
 	 */
-	public $geocode_url = 'https://locationiq.com/v1/search';
+	public $geocode_url = 'https://us1.locationiq.com/v1/search';
 
 	/**
 	 * Reverse geocode URL.
 	 *
 	 * @var string
 	 */
-	public $reverse_geocode_url = 'https://locationiq.com/v1/reverse';
+	public $reverse_geocode_url = 'https://us1.locationiq.com/v1/reverse';
 
 	/**
 	 * Get endpoint parameters.

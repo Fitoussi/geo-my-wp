@@ -2233,10 +2233,10 @@ var GMW_Geocoders = {
 	'locationiq' : {
 
 		// Rest URL.
-		'geocodeUrl' : 'https://locationiq.com/v1/search',
+		'geocodeUrl' : 'https://us1.locationiq.com/v1/search',
 
 		// Reverse geocoding URL.
-		'reverseGeocodeUrl' : 'https://locationiq.com/v1/reverse',
+		'reverseGeocodeUrl' : 'https://us1.locationiq.com/v1/reverse',
 
 		// default params.
 		'options' : {
