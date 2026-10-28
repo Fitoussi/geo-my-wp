@@ -230,11 +230,11 @@ function gmw_enqueue_scripts() {
 
 		// register select2 script and style.
 		if ( ! wp_style_is( 'gmw-select2', 'registered' ) ) {
-			wp_register_style( 'gmw-select2', GMW_URL . '/assets/lib/select2/css/select2.min.css', array(), '4.0.13' );
+			wp_register_style( 'gmw-select2', GMW_URL . '/assets/lib/select2/css/select2.min.css', array(), '4.1.0-rc.0' );
 		}
 
 		if ( ! wp_script_is( 'gmw-select2', 'registered' ) ) {
-			wp_register_script( 'gmw-select2', GMW_URL . '/assets/lib/select2/js/select2.full.min.js', array( 'jquery' ), '4.0.13', true );
+			wp_register_script( 'gmw-select2', GMW_URL . '/assets/lib/select2/js/select2.full.min.js', array( 'jquery' ), '4.1.0-rc.0', true );
 		}
 
 		if ( ! wp_script_is( 'jquery-confirm', 'registered' ) ) {
