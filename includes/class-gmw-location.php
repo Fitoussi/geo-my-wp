@@ -1486,6 +1486,7 @@ class GMW_Location {
 
 		// clear locations from cache.
 		wp_cache_delete( $location->object_type . '_' . $location->object_id, 'gmw_location' );
+		wp_cache_delete( $location->object_type . '_' . $location->object_id . '_' . ( $location->location_type ?? 0 ), 'gmw_location' );
 		wp_cache_delete( $location->ID, 'gmw_location' );
 		wp_cache_delete( $location->object_type . '_' . $location->object_id, 'gmw_locations' );
 
