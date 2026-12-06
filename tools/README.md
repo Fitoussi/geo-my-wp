@@ -1,54 +1,77 @@
 # GEO my WP development tools
 
-Install the pinned development dependencies independently of the plugin runtime:
+## Requirements and installation
+
+Install the locked PHP code-quality dependencies separately from the plugin's
+runtime dependencies. Use Composer and a PHP version supported by
+[tools/composer.json](composer.json) and its lockfile.
+
+From the plugin root, run:
 
 ```sh
 composer --working-dir=tools install
+```
+
+## Coding standards and compatibility
+
+```sh
 composer --working-dir=tools phpcs
 composer --working-dir=tools phpcompat
 ```
 
-`tools/phpcs.xml.dist` is the authoritative WordPress ruleset; the root ruleset
-forwards to it. `tools/phpcompat.xml.dist` checks the declared PHP 7.4+ baseline.
-Both scan the main plugin file, `includes/` and `plugins/`, excluding bundled
-third-party `includes/libraries/` code. Findings are existing source debt, not
-permission to reformat the plugin. Do not run a whole-plugin PHPCBF pass.
+[phpcs.xml.dist](phpcs.xml.dist) defines the WordPress coding checks. The
+[root ruleset](../phpcs.xml.dist) forwards to it.
+[phpcompat.xml.dist](phpcompat.xml.dist) checks compatibility with PHP 7.4 and later.
+The rulesets define the maintained source directories and exclude bundled
+third-party libraries and dependency directories.
 
-VS Code uses these local binaries for diagnostics on save. Automatic fixing is
-disabled to preserve reviewed release source. The local ignored
-`geo-my-wp.code-workspace` includes this checkout and WordPress core definitions.
-The committed `.vscode/` files also work when the plugin is opened directly.
+Review findings in their source context. A compatibility check does not replace
+running the plugin on the supported PHP and WordPress versions. Apply formatting
+only to the files being worked on and review the resulting diff; avoid an
+unreviewed whole-plugin PHPCBF pass.
 
-The root Composer manifest and lock contain only the existing runtime dependency
-metadata. Obsolete root development requirements were removed; use the isolated
-`tools/` manifest and lock for all PHP code-quality dependencies. The root runtime
-dependency pin was preserved during that cleanup.
+## Settings regression check
 
-The root npm build command currently refers to a missing `build.js`. No build
-or run-on-save command is wired to it. Restoring the legacy asset build pipeline
-requires a separate scoped change and asset-output verification. The unused
-legacy Node dependencies were removed during development advisory cleanup;
-there is currently no active Node build/watch dependency set.
+When tools/places-api-setting.test.php is present in the checkout, run it with
+PHP 7.4 and PHP 8.3:
 
-These development files and `tools/vendor/` are excluded from the existing
-allowlisted production packaging process. The verified 4.5.5.7 ZIP is unchanged.
+```sh
+php tools/places-api-setting.test.php
+```
 
-## Initial baseline (October 22, 2026)
+The script checks settings defaults, activation, checkbox validation and saving
+with isolated option storage. Coverage includes fresh and upgraded installations,
+repeated initialization, checked/unchecked values, malformed storage and
+preservation of unrelated settings. It does not load or write a WordPress site.
 
-The installed rules scan 216 maintained PHP files. WPCS reports 3,065 errors and
-729 warnings; no automatic fixes were applied. PHPCompatibilityWP reports 51
-errors against the declared PHP 7.0+ minimum. A comparison with public 4.5.5.5
-found the same 51 findings (same files, checks and messages; line positions can
-shift). PHP 7.4+ compatibility scanning reports zero errors or warnings.
+## Autocomplete asset build
 
-These compatibility findings predate 4.5.5.7 and include function-call trailing
-commas requiring PHP 7.3. Do not silently raise the declared plugin minimum or
-rewrite runtime code as part of setting up tools; resolve the support-policy
-mismatch separately with the owner.
+When the checkout provides the build:autocomplete script, install the locked
+Node dependencies and build the contained autocomplete assets from the plugin root:
 
-## PHP minimum update (October 22, 2026)
+```sh
+npm ci
+npm run build:autocomplete
+```
 
-The owner approved raising the plugin minimum to PHP 7.4. Plugin metadata,
-Composer platform metadata, editor indexing and both development rulesets now
-use 7.4. The initial 7.0 scan above is retained as historical evidence; the
-current PHP 7.4+ compatibility check passes without changing runtime syntax.
+This command builds the contained autocomplete JavaScript and CSS and minifies
+the affected core and Location Form JavaScript callers. It does not rebuild the
+entire legacy asset pipeline. Check package.json for the commands available in
+your checkout; the full npm run build command requires build.js to be present.
+Review generated changes before committing.
+
+## Editor integration
+
+The shared [.vscode configuration](../.vscode/) uses the local PHP checking
+binaries for diagnostics on save. Automatic fixing is disabled. Personal editor
+state and machine-specific configuration should remain outside Git.
+
+## Runtime and distribution
+
+Use the tools manifest and lockfile for PHP code-quality dependencies. The root
+Composer files describe runtime dependencies. Installing or updating development
+tools must not implicitly update runtime dependencies.
+
+Development tooling, its documentation and tools/vendor/ are excluded from
+installable plugin packages. End users do not need these dependencies to run
+GEO my WP. Build and verify release packages through the project's packaging process.
