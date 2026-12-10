@@ -51,6 +51,8 @@ class GMW_Settings {
 	 */
 	public static function setup_defaults() {
 
+		self::maybe_preserve_legacy_places_api();
+
 		$defaults = apply_filters(
 			'gmw_admin_settings_setup_defaults',
 			array(
@@ -70,6 +72,7 @@ class GMW_Settings {
 					'google_maps_client_side_api_key' => '',
 					'google_maps_server_side_api_key' => '',
 					'google_maps_legacy_marker'       => '',
+					'google_maps_legacy_places'       => '',
 					'google_maps_api_china'           => '',
 				),
 				'styles'           => array(
@@ -126,6 +129,33 @@ class GMW_Settings {
 		if ( $save_options ) {
 			update_option( 'gmw_options', $gmw_options );
 		}
+	}
+
+	/**
+	 * Preserve the original Places widget preference for existing installations.
+	 *
+	 * Initialize only a missing preference. Fresh installations receive the
+	 * unchecked default, and subsequent upgrades retain either saved choice.
+	 *
+	 * @return void
+	 */
+	public static function maybe_preserve_legacy_places_api() {
+		$options = get_option( 'gmw_options', [] );
+
+		if ( ! is_array( $options ) || ( empty( $options ) && ! get_option( 'gmw_version' ) ) ) {
+			return;
+		}
+
+		$api_options = $options['api_providers'] ?? [];
+
+		if ( ! is_array( $api_options ) || array_key_exists( 'google_maps_legacy_places', $api_options ) ) {
+			return;
+		}
+
+		$api_options['google_maps_legacy_places'] = 1;
+		$options['api_providers']                 = $api_options;
+
+		update_option( 'gmw_options', $options );
 	}
 
 	/**
@@ -385,6 +415,16 @@ class GMW_Settings {
 								),
 								'priority'    => 10,
 							),
+							'google_maps_legacy_places' => [
+								'name'       => 'google_maps_legacy_places',
+								'type'       => 'checkbox',
+								'default'    => '',
+								'label'      => __( 'Use Legacy Places API', 'geo-my-wp' ),
+								'cb_label'   => __( 'Enabled', 'geo-my-wp' ),
+								'desc'       => __( 'Use the original Google address autocomplete widget. Uncheck this only after enabling Places API (New) in your Google Cloud project and allowing it in your browser API key restrictions.', 'geo-my-wp' ),
+								'attributes' => [],
+								'priority'   => 12,
+							],
 							'google_maps_legacy_marker'       => array(
 								'name'       => 'google_maps_legacy_marker',
 								'type'       => 'checkbox',

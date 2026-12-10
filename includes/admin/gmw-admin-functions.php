@@ -10,6 +10,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Get the sidebar symbol as a data URI so WordPress can apply the admin color scheme.
+ *
+ * @return string Menu icon accepted by add_menu_page().
+ */
+function gmw_get_admin_menu_icon() {
+
+	static $icon;
+
+	if ( null === $icon ) {
+		$path = GMW_PATH . '/assets/images/geo-my-wp-symbol-white.svg';
+		$svg  = is_readable( $path ) ? file_get_contents( $path ) : false;
+		$icon = $svg ? 'data:image/svg+xml;base64,' . base64_encode( $svg ) : 'dashicons-location-alt';
+	}
+
+	return $icon;
+}
+
+/**
  * Processes all GMW admin notices.
  *
  * Notice type pass via $_GET['gmw_notice'] and notice status via $_GET['gmw_notice_stastus']
@@ -141,15 +159,10 @@ function gmw_admin_pages_menu() {
 	?>
 	<div class="gmw-admin-pages-menu-wrapper">
 
-		<?php /*<a href="https://geomywp.com/" target=_blank">
-			<img id="site-logo-header" style="width: 170px;height: 50px;" alt="" src="<?php echo GMW_URL . '/gmw-logo.png'; ?>" class="ct-image">
-		</a> */
-		?>
-
 		<div class="gmw-admin-pages-menu-inner">
 
-			<a href="https://geomywp.com/" target=_blank">
-				<img id="site-logo-header" style="width: 170px;height: 50px;" alt="" src="<?php echo GMW_URL . '/gmw-logo.png'; ?>" class="ct-image">
+			<a href="https://geomywp.com/" target="_blank" rel="noopener">
+				<img id="site-logo-header" class="ct-image" src="<?php echo esc_url( GMW_URL . '/assets/images/geo-my-wp-full-color.svg' ); ?>" width="170" height="38" style="max-width: 100%; height: auto;" alt="GEO my WP">
 			</a>
 
 			<?php $count = 0; ?>

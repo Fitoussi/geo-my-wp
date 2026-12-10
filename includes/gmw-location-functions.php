@@ -827,7 +827,7 @@ function gmw_get_address_fields( $args = array(), $dep_object_id = 0, $dep_field
 		// string.
 	} else {
 
-		return implode( $separator, $output );
+		return wp_kses_post( implode( $separator, $output ) );
 	}
 }
 
@@ -886,7 +886,11 @@ function gmw_get_location_meta_values( $args = 0, $meta_keys = '', $separator = 
 	}
 
 	if ( is_array( $output ) && ! empty( $separator ) ) {
-		return implode( $separator, $output );
+		return wp_kses_post( implode( $separator, $output ) );
+	}
+
+	if ( is_string( $output ) ) {
+		return wp_kses_post( $output );
 	}
 
 	return $output;

@@ -142,7 +142,7 @@ var GMW = {
 
         // dont not enable autocomplete if google is not defined.
         // This check should be imporved.
-       	if ( typeof google !== 'undefined' ) {
+		if ( typeof google !== 'undefined' || ( '0' === gmwVars.googleLegacyPlaces && typeof GMWAutocomplete !== 'undefined' ) ) {
 
         	jQuery.each( GMW.autocomplete_fields, function( index, element ) {
         		jQuery( '#' + element ).addClass( 'gmw-address-autocomplete' );
@@ -2054,35 +2054,49 @@ var GMW_Geocoders = {
 				//for all the available options.
 				options = GMW.apply_filters( 'gmw_address_autocomplete_options', options, field_id, input_field, GMW );
 
-				var autocomplete = new google.maps.places.Autocomplete( input_field, options );
+				var bindAutocomplete = function( autocomplete ) {
 
-				google.maps.event.addListener( autocomplete, 'place_changed', function() {
-
-					var place = autocomplete.getPlace();
-
-					GMW.do_action( 'gmw_address_autocomplete_place_changed', place, autocomplete, field_id, input_field, options );
-
-					if ( place.geometry ) {
-
-						var formElement = jQuery( input_field.closest( 'form' ) );
-
-						// if only country entered set its value in hidden fields
-						if ( place.address_components.length == 1 && place.address_components[0].types[0] == 'country' ) {
-
-							formElement.find( '.gmw-country' ).val( place.address_components[0].short_name ).prop( 'disabled', false );
-
-						// otherwise if only state entered.
-						} else if ( place.address_components.length == 2 && place.address_components[0].types[0] == 'administrative_area_level_1' ) {
-
-							formElement.find( '.gmw-state' ).val( place.address_components[0].long_name ).prop( 'disabled', false );
-							formElement.find( '.gmw-country' ).val( place.address_components[1].short_name ).prop( 'disabled', false );
-						}
-
-						// make sure coords fields exist.
-						formElement.find( '.gmw-lat' ).val( place.geometry.location.lat().toFixed(6) );
-						formElement.find( '.gmw-lng' ).val( place.geometry.location.lng().toFixed(6) );
+					if ( ! autocomplete ) {
+						return;
 					}
-				});
+
+					google.maps.event.addListener( autocomplete, 'place_changed', function() {
+
+						var place = autocomplete.getPlace();
+
+						GMW.do_action( 'gmw_address_autocomplete_place_changed', place, autocomplete, field_id, input_field, options );
+
+						if ( place.geometry ) {
+
+							var formElement = jQuery( input_field.closest( 'form' ) );
+
+							// if only country entered set its value in hidden fields
+							if ( place.address_components.length == 1 && place.address_components[0].types[0] == 'country' ) {
+
+								formElement.find( '.gmw-country' ).val( place.address_components[0].short_name ).prop( 'disabled', false );
+
+							// otherwise if only state entered.
+							} else if ( place.address_components.length == 2 && place.address_components[0].types[0] == 'administrative_area_level_1' ) {
+
+								formElement.find( '.gmw-state' ).val( place.address_components[0].long_name ).prop( 'disabled', false );
+								formElement.find( '.gmw-country' ).val( place.address_components[1].short_name ).prop( 'disabled', false );
+							}
+
+							// make sure coords fields exist.
+							formElement.find( '.gmw-lat' ).val( place.geometry.location.lat().toFixed(6) );
+							formElement.find( '.gmw-lng' ).val( place.geometry.location.lng().toFixed(6) );
+						}
+					});
+				};
+
+				if ( '0' === gmwVars.googleLegacyPlaces ) {
+					GMWAutocomplete.create( input_field, options ).then( bindAutocomplete ).catch( function( error ) {
+						console.error( 'GEO my WP autocomplete could not be initialized.', error );
+					});
+					return;
+				}
+
+				bindAutocomplete( new google.maps.places.Autocomplete( input_field, options ) );
 			}
 		},
 	},

@@ -5,7 +5,7 @@ Tags: Locations Directory, Store Locator, Proximity Search forms, Posts location
 Requires at least: 5.6
 Tested up to: 7.1
 BuddyPress: 11.3.1
-Stable tag: 4.5.5.7
+Stable tag: 4.5.5.8
 Requires PHP: 7.4
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
@@ -124,6 +124,26 @@ Please report security bugs found in the source code of the GEO my WordPress plu
 21. Single Location Shortcode
 
 == Changelog ==
+
+= 4.5.5.8 =
+
+**Security**
+* Hardened location-form template selection. Thanks to Pham Cong Lap (Clapboiz) of HPT VN for reporting through Patchstack.
+* Sanitized address and location-field shortcode HTML output while preserving supported formatting. Thanks to KAIS0ps for reporting through Patchstack.
+
+**Appearance**
+* Updated the GEO my WP logo in admin headers and the symbol in the WordPress menu.
+
+**Address autocomplete**
+* Added Google Places API (New) support for search fields and location forms. New installations use it by default. Existing sites keep the original Google autocomplete widget and its styling when they update.
+* To switch an existing site, enable Places API (New) in your Google Cloud project and allow it in your browser key restrictions. Then uncheck “Use Legacy Places API” in GEO my WP settings.
+
+**Fixes**
+* Corrected location cache invalidation when deleting and recreating a location.
+* Updated LocationIQ forward and reverse geocoding to supported endpoints.
+* Removed unused Select2 loading from location forms to prevent conflicts with other post-editor fields, and corrected the bundled Select2 asset version.
+* Fixed a PHP error in Posts Locator when a search URL specifies a single post type.
+* Fixed a PHP warning on the Extensions page when an installed extension has no description available.
 
 = 4.5.5.7 =
 
@@ -483,6 +503,9 @@ Please report security bugs found in the source code of the GEO my WordPress plu
 * The current version of the premium extensions are not compatible with GEO my WP. So you will need to update your premium extensions after updating to GEO my WP v4.0.
 
 == Upgrade Notice ==
+
+= 4.5.5.8 =
+Security update for location-form templates and address/location-field shortcode output. Update as soon as possible.
 
 = 4.5.5.7 =
 Security update for info-window access, display settings and usage tracking. Requires PHP 7.4 or newer. Update as soon as possible.

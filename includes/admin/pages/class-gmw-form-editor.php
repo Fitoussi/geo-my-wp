@@ -2811,7 +2811,7 @@ class GMW_Form_Editor {
 
 			<div class="gmw-edit-form-page-top-wrapper gmw-admin-page">
 
-				<img id="site-logo-header" style="width: 170px;height: 50px;" alt="" src="<?php echo esc_url( GMW_URL . '/gmw-logo.png' ); ?>" class="ct-image">
+				<img id="site-logo-header" class="ct-image" src="<?php echo esc_url( GMW_URL . '/assets/images/geo-my-wp-full-color.svg' ); ?>" width="170" height="38" style="max-width: 100%; height: auto;" alt="GEO my WP">
 
 				<div class="gmw-edit-form-page-top-inner">
 

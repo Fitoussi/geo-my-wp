@@ -1362,6 +1362,45 @@ class GMW_Location_Form {
 	}
 
 	/**
+	 * Resolve a readable PHP template inside its trusted template directory.
+	 *
+	 * @param mixed $name      Template name without its extension.
+	 * @param mixed $directory Configured template directory.
+	 *
+	 * @return string|false Validated absolute path, or false.
+	 */
+	private function resolve_form_template_path( $name, $directory ) {
+
+		if (
+			! is_string( $name )
+			|| '' === $name
+			|| false !== strpbrk( $name, "/\\\0" )
+			|| 0 !== validate_file( $name )
+			|| ! is_string( $directory )
+			|| '' === $directory
+		) {
+			return false;
+		}
+
+		$root = realpath( $directory );
+
+		if ( false === $root || ! is_dir( $root ) ) {
+			return false;
+		}
+
+		$root = trailingslashit( wp_normalize_path( $root ) );
+		$path = realpath( $root . $name . '.php' );
+
+		if ( false === $path || ! is_file( $path ) || ! is_readable( $path ) ) {
+			return false;
+		}
+
+		$path = wp_normalize_path( $path );
+
+		return 0 === strpos( $path, $root ) ? $path : false;
+	}
+
+	/**
 	 * Display the location form
 	 *
 	 * The function will include the location form file that was specified.
@@ -1395,8 +1434,21 @@ class GMW_Location_Form {
 		// hidden location fields.
 		echo $gmw_location_form->submission_fields(); // WPCS: XSS ok.
 
-		// include the form template.
-		include $gmw_location_form->template_folders['form_templates'] . $gmw_location_form->args['form_template'] . '.php';
+		$template_path = $this->resolve_form_template_path(
+			$this->args['form_template'],
+			$this->template_folders['form_templates']
+		);
+
+		if ( false === $template_path ) {
+			$template_path = $this->resolve_form_template_path(
+				'location-form-tabs-top',
+				GMW_PATH . '/includes/location-form/templates/location-forms/'
+			);
+		}
+
+		if ( false !== $template_path ) {
+			include $template_path;
+		}
 
 		echo '</div>';
 

@@ -36,7 +36,7 @@ function gmw_register_google_maps_api() {
 							'gmw_google_maps_api_args',
 							array(
 								'region'    => gmw_get_option( 'general_settings', 'country_code', 'us' ),
-								'libraries' => 'google_maps' === GMW()->maps_provider ? 'places' : '',
+								'libraries' => ( 'google_maps' === GMW()->maps_provider || 'google_maps' === GMW()->geocoding_provider ) ? 'places' : '',
 								'key'       => trim( gmw_get_option( 'api_providers', 'google_maps_client_side_api_key', '' ) ),
 								'language'  => gmw_get_option( 'general_settings', 'language_code', 'en' ),
 								'loading'   => 'async',
@@ -90,6 +90,7 @@ function gmw_enqueue_scripts() {
 	$map_scripts      = array( 'jquery', 'gmw' );
 	$lf_scripts       = array( 'jquery', 'gmw' );
 	$lf_styles        = array();
+	$frontend_styles  = [];
 
 	// load maps provider.
 	if ( 'google_maps' === $maps_provider ) {
@@ -128,9 +129,22 @@ function gmw_enqueue_scripts() {
 		do_action( 'gmw_register_geocoding_provider_' . $geocode_provider );
 	}
 
+	// A missing preference keeps existing installations on the native Google widget.
+	$legacy_places = (bool) ( $gmw_options['api_providers']['google_maps_legacy_places'] ?? true );
+
+	if ( ! $legacy_places && ( 'google_maps' === $maps_provider || 'google_maps' === $geocode_provider ) ) {
+		$autocomplete_script = '/includes/address-autocomplete/assets/js/gmw-autocomplete.min.js';
+		$autocomplete_style  = '/includes/address-autocomplete/assets/css/address-autocomplete.min.css';
+		wp_register_script( 'gmw-address-autocomplete', GMW_URL . $autocomplete_script, [], GMW_VERSION . '.' . filemtime( GMW_PATH . $autocomplete_script ), true );
+		wp_register_style( 'gmw-address-autocomplete', GMW_URL . $autocomplete_style, [], GMW_VERSION . '.' . filemtime( GMW_PATH . $autocomplete_style ) );
+		$main_scripts[]    = 'gmw-address-autocomplete';
+		$lf_styles[]       = 'gmw-address-autocomplete';
+		$frontend_styles[] = 'gmw-address-autocomplete';
+	}
+
 	// $main_scripts = apply_filters( 'gmw_main_script_dependencies', $main_scripts );
 	// register gmw script
-	wp_register_script( 'gmw', GMW_URL . '/assets/js/gmw.core.min.js', $main_scripts, GMW_VERSION, true );
+	wp_register_script( 'gmw', GMW_URL . '/assets/js/gmw.core.min.js', $main_scripts, GMW_VERSION . '.' . filemtime( GMW_PATH . '/assets/js/gmw.core.min.js' ), true );
 
 	// Variables to localize as JavaScript.
 	$options = apply_filters(
@@ -143,6 +157,7 @@ function gmw_enqueue_scripts() {
 			'mapsProvider'          => $maps_provider,
 			'geocodingProvider'     => $geocode_provider,
 			'googleAdvancedMarkers' => empty( $gmw_options['api_providers']['google_maps_legacy_marker'] ) ? true : false,
+			'googleLegacyPlaces'    => $legacy_places ? '1' : '0',
 			'defaultIcons'          => GMW()->default_icons,
 			'isAdmin'               => IS_ADMIN,
 			'ajaxUrl'               => GMW()->ajax_url,
@@ -162,10 +177,10 @@ function gmw_enqueue_scripts() {
 
 	// register location form.
 	wp_register_style( 'gmw-location-form', GMW_URL . '/includes/location-form/assets/css/gmw.location.form.min.css', $lf_styles, GMW_VERSION );
-	wp_register_script( 'gmw-location-form', GMW_URL . '/includes/location-form/assets/js/gmw.location.form.min.js', $lf_scripts, GMW_VERSION, true );
+	wp_register_script( 'gmw-location-form', GMW_URL . '/includes/location-form/assets/js/gmw.location.form.min.js', $lf_scripts, GMW_VERSION . '.' . filemtime( GMW_PATH . '/includes/location-form/assets/js/gmw.location.form.min.js' ), true );
 
 	// include GMW main stylesheet.
-	wp_register_style( 'gmw-frontend', GMW_URL . '/assets/css/gmw.frontend.min.css', array(), GMW_VERSION );
+	wp_register_style( 'gmw-frontend', GMW_URL . '/assets/css/gmw.frontend.min.css', $frontend_styles, GMW_VERSION );
 	//wp_enqueue_style( 'gmw-frontend' );
 	wp_register_style( 'gmw-forms', GMW_URL . '/assets/css/gmw.forms.min.css', array( 'gmw-frontend' ), GMW_VERSION );
 
@@ -242,13 +257,7 @@ function gmw_enqueue_scripts() {
 			wp_register_style( 'jquery-confirm', GMW_URL . '/assets/lib/jquery-confirm/jquery-confirm.min.css', array(), GMW_VERSION );
 		}
 
-		// Menu icon styling.
-		$style = '.menu-top.toplevel_page_gmw-extensions img {
-			margin-top: -5px;
-			height: 28px;
-			width: auto;
-		}
-		body #footer-thankyou {
+		$style = 'body #footer-thankyou {
 			position: fixed;
 			bottom: 7px;
 			z-index: 999;

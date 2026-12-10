@@ -112,8 +112,12 @@ if ( ! class_exists( 'GMW_Installer' ) ) :
 			}
 
 			// Default settings.
-			if ( empty( $gmw_options ) && class_exists( 'GMW_Settings' ) ) {
-				GMW_Settings::setup_defaults();
+			if ( class_exists( 'GMW_Settings' ) ) {
+				GMW_Settings::maybe_preserve_legacy_places_api();
+
+				if ( empty( $gmw_options ) ) {
+					GMW_Settings::setup_defaults();
+				}
 			}
 		}
 

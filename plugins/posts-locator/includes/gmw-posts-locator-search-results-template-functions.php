@@ -38,7 +38,7 @@ function gmw_pt_get_tax_query_args( $tax_args = array(), $gmw = array() ) {
 		return array();
 	}
 
-	if ( 1 !== count( $post_types ) || empty( $gmw['search_form']['taxonomies'] ) ) {
+	if ( ! is_array( $post_types ) || 1 !== count( $post_types ) || empty( $gmw['search_form']['taxonomies'] ) ) {
 		return array();
 	}
 

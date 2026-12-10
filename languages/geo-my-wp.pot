@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: GEO my WP\n"
-"POT-Creation-Date: 2025-01-09 11:22-1000\n"
+"POT-Creation-Date: 2026-12-09 20:20-1000\n"
 "PO-Revision-Date: 2018-03-05 13:18-1000\n"
 "Last-Translator: Eyal Fitoussi <fitoussi_eyal@hotmail.com>\n"
 "Language-Team: Eyal Fitoussi <fitoussi_eyal@hotmail.com>\n"
@@ -2921,12 +2921,24 @@ msgid ""
 "and entering your server API key, you can test it %1$shere%2$s."
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:392
+#: includes/admin/pages/class-gmw-settings.php:422
+msgid "Use Legacy Places API"
+msgstr ""
+
+#: includes/admin/pages/class-gmw-settings.php:424
+msgid ""
+"Use the original Google address autocomplete widget. Uncheck this only after "
+"enabling Places API (New) in your Google Cloud project and allowing it in "
+"your browser API key restrictions."
+msgstr ""
+
+#: includes/admin/pages/class-gmw-settings.php:432
 msgid "Disable Google Maps Advanced Markers"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:393
-#: includes/admin/pages/class-gmw-settings.php:403
+#: includes/admin/pages/class-gmw-settings.php:423
+#: includes/admin/pages/class-gmw-settings.php:433
+#: includes/admin/pages/class-gmw-settings.php:443
 #: includes/admin/pages/tools/class-gmw-system-info.php:115
 #: includes/admin/pages/tools/class-gmw-system-info.php:123
 #: includes/admin/pages/tools/tabs/cache.php:59
@@ -2935,7 +2947,7 @@ msgstr ""
 msgid "Enabled"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:394
+#: includes/admin/pages/class-gmw-settings.php:434
 msgid ""
 "Check this checkbox to disable Google Maps Advanced Markers library and use "
 "the legacy marker instead. Please note that the legacy marker is now "

@@ -28,54 +28,69 @@ var GMW_Location_Form_Map_Providers = {
 
 		addressAutocomplete : function() {
 
+			var locationForm = this_form;
+
 			//loop and trigger address autocomplete for all field with the class 'gmw-lf-address-autocomplete'
 			jQuery( '.gmw-lf-address-autocomplete' ).each( function() {
 
 				//get the element ID
-				autocompleteId = jQuery( this ).attr( 'id' );
+				var autocompleteId = jQuery( this ).attr( 'id' );
 
 				//autocomplete input field
-				input = document.getElementById( autocompleteId );
+				var input = document.getElementById( autocompleteId );
 
 				//modify autocomplete options
-				options = GMW.apply_filters( 'gmw_lf_address_autocomplete_options', {}, autocompleteId, this_form );
+				var options = GMW.apply_filters( 'gmw_lf_address_autocomplete_options', {}, autocompleteId, locationForm );
 
-			    options.fields = [ 'address_component', 'formatted_address', 'geometry' ];
+				options.fields = [ 'address_component', 'formatted_address', 'geometry' ];
 
-			    //init autocomplete
-			    var autocomplete = new google.maps.places.Autocomplete( input, options );
+				var bindAutocomplete = function( autocomplete ) {
 
-			    google.maps.event.addListener( autocomplete, 'place_changed', function() {
-
-			    	place = autocomplete.getPlace();
-
-					if ( ! place.geometry ) {
+					if ( ! autocomplete ) {
 						return;
 					}
 
-					// get the address value entered in the address field.
-					var address = jQuery( '#' + this_form.location_fields.address.id ).val();
+					google.maps.event.addListener( autocomplete, 'place_changed', function() {
 
-		            GMW.do_action( 'gmw_lf_autocomplete_place_changed', place, this_form );
+						var place = autocomplete.getPlace();
 
-					// clear fields
-					jQuery( '.group_coordinates, .group_address' ).val( '' );
+						if ( ! place.geometry ) {
+							return;
+						}
 
-					//update coords
-					jQuery( '.group_coordinates.latitude' ).val( place.geometry.location.lat() );
-					jQuery( '.group_coordinates.longitude' ).val( place.geometry.location.lng() );
+						// get the address value entered in the address field.
+						var address = jQuery( '#' + locationForm.location_fields.address.id ).val();
 
-					//update address and formatted address fields
-					jQuery( '#gmw_lf_address, #gmw_lf_formatted_address' ).val( address );
+						GMW.do_action( 'gmw_lf_autocomplete_place_changed', place, locationForm );
 
-					var fields = GMW_Geocoders.google_maps.getLocationFields( place );
+						// clear fields
+						jQuery( '.group_coordinates, .group_address' ).val( '' );
 
-					// add the address to the list of fields.
-					fields.address = address;
+						//update coords
+						jQuery( '.group_coordinates.latitude' ).val( place.geometry.location.lat() );
+						jQuery( '.group_coordinates.longitude' ).val( place.geometry.location.lng() );
 
-					//get the rest of the address fields
-					this_form.get_address_fields( fields, place, false );
-			    });
+						//update address and formatted address fields
+						jQuery( '#gmw_lf_address, #gmw_lf_formatted_address' ).val( address );
+
+						var fields = GMW_Geocoders.google_maps.getLocationFields( place );
+
+						// add the address to the list of fields.
+						fields.address = address;
+
+						//get the rest of the address fields
+						locationForm.get_address_fields( fields, place, false );
+					});
+				};
+
+				if ( '0' === gmwVars.googleLegacyPlaces ) {
+					GMWAutocomplete.create( input, options ).then( bindAutocomplete ).catch( function( error ) {
+						console.error( 'GEO my WP Location Form autocomplete could not be initialized.', error );
+					});
+					return;
+				}
+
+				bindAutocomplete( new google.maps.places.Autocomplete( input, options ) );
 			});
 		},
 
@@ -754,7 +769,13 @@ var GMW_Location_Form = {
 					return;
 				}
 
-		    	if ( ! jQuery( this ).hasClass( 'gmw-lf-address-autocomplete' ) || ( jQuery( this ).hasClass( 'gmw-lf-address-autocomplete' ) && jQuery( '.pac-container' ).css( 'display' ) == 'none' ) ) {
+				var canConfirm = ! jQuery( this ).hasClass( 'gmw-lf-address-autocomplete' ) || (
+					'0' === gmwVars.googleLegacyPlaces
+						? ! GMWAutocomplete.isSelecting( this )
+						: 'none' === jQuery( '.pac-container' ).css( 'display' )
+				);
+
+				if ( canConfirm ) {
 
 		    		this_form.fields_changed_status = 1;
 

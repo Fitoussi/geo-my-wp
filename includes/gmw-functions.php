@@ -519,6 +519,11 @@ function gmw_get_form_values( $prefix = '', $query_string = '' ) {
 
 		parse_str( $query_string, $output );
 
+		// Accept a single post type while preserving the array format internally.
+		if ( ! empty( $output['post'] ) && is_string( $output['post'] ) ) {
+			$output['post'] = array( $output['post'] );
+		}
+
 		// for some case where address is not an array.
 		if ( isset( $output['address'] ) && ! is_array( $output['address'] ) ) {
 			$output['address'] = urldecode( $output['address'] );

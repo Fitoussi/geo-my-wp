@@ -1004,7 +1004,7 @@ class GMW_Extensions {
 							// get the description from WP plugins();.
 							if ( $extension['installed'] && empty( $extension['description'] ) ) {
 
-								echo esc_attr( $plugins[ $extension['basename'] ]['Description'] );
+								echo esc_attr( $plugins[ $extension['basename'] ]['Description'] ?? '' );
 
 							} elseif ( ! empty( $extension['description'] ) ) {
 

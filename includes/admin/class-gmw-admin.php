@@ -338,7 +338,7 @@ class GMW_Admin {
 		$edit_form_page = new $form_editor_class();
 
 		// GEO my WP menu items.
-		add_menu_page( 'GEO my WP', 'GEO my WP', 'manage_options', 'gmw-extensions', array( $addons_page, 'output' ), GMW_URL . '/menu-icon.png', 80 );
+		add_menu_page( 'GEO my WP', 'GEO my WP', 'manage_options', 'gmw-extensions', array( $addons_page, 'output' ), gmw_get_admin_menu_icon(), 80 );
 
 		// sub menu pages.
 		$menu_items = array();
@@ -463,7 +463,7 @@ class GMW_Admin {
 		$this->import_export_page = new GMW_Import_Export_Page();
 
 		// GEO my WP menu items.
-		add_menu_page( 'GEO my WP', 'GEO my WP', 'manage_options', 'gmw-extensions', array( $this->addons_page, 'output' ), GMW_URL . '/menu-icon.png', 66 );
+		add_menu_page( 'GEO my WP', 'GEO my WP', 'manage_options', 'gmw-extensions', array( $this->addons_page, 'output' ), gmw_get_admin_menu_icon(), 66 );
 
 		// sub menu pages.
 		$menu_items = array();
