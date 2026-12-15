@@ -303,7 +303,7 @@ function gmw_get_pre_defined_tax_query( $gmw = array() ) {
 			continue;
 		}
 
-		$post_type = $post_type[0];
+		$post_type = reset( $post_type );
 
 		if ( ! isset( $tax_query[ $post_type ] ) ) {
 			$tax_query[ $post_type ] = array();
