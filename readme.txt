@@ -158,7 +158,7 @@ Please report security bugs found in the source code of the GEO my WordPress plu
 **Fixes**
 * Corrected the parent and status columns in location CSV exports. Export a new file if you need those values from an earlier export.
 * Fixed incorrect success messages for invalid or incomplete General Data imports.
-* Fixed a PHP warning when applying predefined taxonomy filters to multiple post types.
+* Fixed a PHP warning when applying predefined taxonomy filters to multiple post types. Thanks to @rad0dev for contributing this fix.
 * Corrected location cache invalidation when deleting and recreating a location.
 * Updated LocationIQ forward and reverse geocoding to supported endpoints.
 * Removed unused Select2 loading from location forms to prevent conflicts with other post-editor fields, and corrected the bundled Select2 asset version.
