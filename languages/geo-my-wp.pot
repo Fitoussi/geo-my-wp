@@ -1,8 +1,8 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: GEO my WP\n"
-"POT-Creation-Date: 2026-12-09 20:20-1000\n"
+"Project-Id-Version: GEO my WP 4.5.5.8\n"
+"POT-Creation-Date: 2026-12-15 14:28-1000\n"
 "PO-Revision-Date: 2018-03-05 13:18-1000\n"
 "Last-Translator: Eyal Fitoussi <fitoussi_eyal@hotmail.com>\n"
 "Language-Team: Eyal Fitoussi <fitoussi_eyal@hotmail.com>\n"
@@ -34,123 +34,109 @@ msgstr ""
 #: includes/admin/pages/class-gmw-forms-page.php:235
 #: includes/admin/pages/import-export/class-gmw-meta-fields-importer.php:299
 #: includes/admin/pages/import-export/class-gmw-meta-fields-importer.php:304
-#: includes/admin/pages/import-export/tabs/forms.php:182
-#: includes/admin/pages/import-export/tabs/forms.php:187
-#: includes/admin/pages/import-export/tabs/forms.php:244
-#: includes/admin/pages/import-export/tabs/forms.php:249
+#: includes/admin/pages/import-export/tabs/forms.php:191
+#: includes/admin/pages/import-export/tabs/forms.php:196
+#: includes/admin/pages/import-export/tabs/forms.php:257
+#: includes/admin/pages/import-export/tabs/forms.php:262
 #: includes/admin/pages/import-export/tabs/gmw-data.php:173
 #: includes/admin/pages/import-export/tabs/gmw-data.php:178
-#: includes/admin/pages/import-export/tabs/gmw-data.php:226
-#: includes/admin/pages/import-export/tabs/gmw-data.php:231
 #: includes/admin/pages/import-export/tabs/location-tables.php:155
 #: includes/admin/pages/import-export/tabs/location-tables.php:160
 #: includes/admin/pages/import-export/tabs/location-tables.php:195
 #: includes/admin/pages/import-export/tabs/location-tables.php:199
-#: includes/admin/pages/tools/tabs/api-testing.php:141
-#: includes/admin/pages/tools/tabs/api-testing.php:146
-#: includes/admin/pages/tools/tabs/cache.php:185
-#: includes/admin/pages/tools/tabs/cache.php:190
-#: includes/admin/pages/tools/tabs/cache.php:229
-#: includes/admin/pages/tools/tabs/cache.php:234
-#: includes/admin/pages/tools/tabs/map-icons.php:229
-#: includes/admin/pages/tools/tabs/map-icons.php:234
-#: includes/admin/pages/tools/tabs/map-icons.php:354
-#: includes/admin/pages/tools/tabs/map-icons.php:359
-#: includes/admin/pages/tools/tabs/reset-gmw.php:206
-#: includes/admin/pages/tools/tabs/reset-gmw.php:211
-#: includes/admin/updater/class-gmw-license.php:937
+#: includes/admin/updater/class-gmw-license.php:938
 msgid "Cheatin' eh?!"
 msgstr ""
 
-#: includes/admin/class-gmw-admin.php:135
+#: includes/admin/class-gmw-admin.php:134
 msgid "GEO my WP Location Data"
 msgstr ""
 
-#: includes/admin/class-gmw-admin.php:174
+#: includes/admin/class-gmw-admin.php:173
 msgid "Posts Locations"
 msgstr ""
 
-#: includes/admin/class-gmw-admin.php:175
+#: includes/admin/class-gmw-admin.php:174
 msgid "User Locations"
 msgstr ""
 
-#: includes/admin/class-gmw-admin.php:176
+#: includes/admin/class-gmw-admin.php:175
 msgid "BuddyPress Groups Locations"
 msgstr ""
 
-#: includes/admin/class-gmw-admin.php:207
+#: includes/admin/class-gmw-admin.php:206
 msgid "GEO my WP Locations"
 msgstr ""
 
 #. translators: %s link to importer page.
-#: includes/admin/class-gmw-admin.php:259
+#: includes/admin/class-gmw-admin.php:258
 #, php-format
 msgid ""
 "GEO my WP needs to import existing locations into its new database table. <a "
 "href=\"%s\" class=\"button-primary\">Import locations</a>"
 msgstr ""
 
-#: includes/admin/class-gmw-admin.php:311
-#: includes/admin/class-gmw-admin.php:371
+#: includes/admin/class-gmw-admin.php:310
+#: includes/admin/class-gmw-admin.php:370
 #: includes/admin/pages/import-export/tabs/gmw-data.php:53
 #: includes/admin/pages/import-export/tabs/gmw-data.php:118
 #: includes/admin/updater/class-gmw-license.php:221
 msgid "Settings"
 msgstr ""
 
-#: includes/admin/class-gmw-admin.php:312
+#: includes/admin/class-gmw-admin.php:311
 #: includes/admin/updater/class-gmw-license.php:247
 msgid "Extensions"
 msgstr ""
 
-#: includes/admin/class-gmw-admin.php:313
+#: includes/admin/class-gmw-admin.php:312
 #: includes/admin/pages/class-gmw-extensions.php:932
 #: includes/admin/updater/class-gmw-license.php:223
 msgid "Documentation"
 msgstr ""
 
-#: includes/admin/class-gmw-admin.php:348
+#: includes/admin/class-gmw-admin.php:347
 msgid "GEO my WP Extensions"
 msgstr ""
 
-#: includes/admin/class-gmw-admin.php:349
+#: includes/admin/class-gmw-admin.php:348
 #: includes/admin/pages/class-gmw-extensions.php:1188
 msgid "Extensions & Licenses"
 msgstr ""
 
-#: includes/admin/class-gmw-admin.php:360
+#: includes/admin/class-gmw-admin.php:359
 msgid "GEO my WP Forms"
 msgstr ""
 
-#: includes/admin/class-gmw-admin.php:361
-#: includes/admin/pages/class-gmw-forms-page.php:342
-#: includes/admin/pages/import-export/class-gmw-import-export-page.php:144
+#: includes/admin/class-gmw-admin.php:360
+#: includes/admin/pages/class-gmw-forms-page.php:343
+#: includes/admin/pages/import-export/class-gmw-import-export-page.php:155
 msgid "Forms"
 msgstr ""
 
-#: includes/admin/class-gmw-admin.php:370
+#: includes/admin/class-gmw-admin.php:369
 msgid "GEO my WP Settings"
 msgstr ""
 
-#: includes/admin/class-gmw-admin.php:380
+#: includes/admin/class-gmw-admin.php:379
 msgid "GEO my WP Import / Export"
 msgstr ""
 
-#: includes/admin/class-gmw-admin.php:381
+#: includes/admin/class-gmw-admin.php:380
 msgid "Import / Export"
 msgstr ""
 
-#: includes/admin/class-gmw-admin.php:390
+#: includes/admin/class-gmw-admin.php:389
 msgid "GEO my WP Tools"
 msgstr ""
 
-#: includes/admin/class-gmw-admin.php:391
+#: includes/admin/class-gmw-admin.php:390
 msgid "Tools"
 msgstr ""
 
 #. translators: %1$s extension's name, %2$s version, %3$s min version.
 #. translators: %1$s extension's name, %2$s extension version, %3$s GEO my WP version.
-#: includes/admin/class-gmw-admin.php:779 includes/class-gmw-addon.php:1051
+#: includes/admin/class-gmw-admin.php:783 includes/class-gmw-addon.php:1089
 #, php-format
 msgid ""
 "%1$s extension version %2$s requires GEO my WP plugin version %3$s or higher."
@@ -158,58 +144,58 @@ msgstr ""
 
 #. translators: %1$s extension's name, %3$s min version.
 #. translators: %1$s extension's name, %2$s extension required version.
-#: includes/admin/class-gmw-admin.php:792 includes/class-gmw-addon.php:1077
+#: includes/admin/class-gmw-admin.php:796 includes/class-gmw-addon.php:1115
 #, php-format
 msgid "%1$s extension requires an update to version %2$s."
 msgstr ""
 
-#: includes/admin/class-gmw-admin.php:897
+#: includes/admin/class-gmw-admin.php:901
 msgid "Insert GEO my WP Form"
 msgstr ""
 
-#: includes/admin/class-gmw-admin.php:899
+#: includes/admin/class-gmw-admin.php:903
 #: includes/admin/class-gmw-shortcodes-page.php:31
 msgid "GMW Form"
 msgstr ""
 
-#: includes/admin/class-gmw-admin.php:911
+#: includes/admin/class-gmw-admin.php:915
 msgid "You need to select a form"
 msgstr ""
 
-#: includes/admin/class-gmw-admin.php:940
+#: includes/admin/class-gmw-admin.php:944
 msgid "Select the type of form you wish to add:"
 msgstr ""
 
-#: includes/admin/class-gmw-admin.php:947
+#: includes/admin/class-gmw-admin.php:951
 msgid "Complete Form"
 msgstr ""
 
-#: includes/admin/class-gmw-admin.php:953
+#: includes/admin/class-gmw-admin.php:957
 msgid "Search Form Only"
 msgstr ""
 
-#: includes/admin/class-gmw-admin.php:959
+#: includes/admin/class-gmw-admin.php:963
 msgid "Map Only"
 msgstr ""
 
-#: includes/admin/class-gmw-admin.php:965
+#: includes/admin/class-gmw-admin.php:969
 msgid "Search Results Only"
 msgstr ""
 
-#: includes/admin/class-gmw-admin.php:973
+#: includes/admin/class-gmw-admin.php:977
 msgid "Select a Form"
 msgstr ""
 
-#: includes/admin/class-gmw-admin.php:996
+#: includes/admin/class-gmw-admin.php:1000
 msgid "Insert form"
 msgstr ""
 
-#: includes/admin/class-gmw-admin.php:999
+#: includes/admin/class-gmw-admin.php:1003
 msgid "Cancel"
 msgstr ""
 
 #. translators: %1$s link to GEO my WP website, %2$s link to WordPress.org
-#: includes/admin/class-gmw-admin.php:1034
+#: includes/admin/class-gmw-admin.php:1038
 #, php-format
 msgid ""
 "and geolocating with <a href=\"%1$s\" target=\"_blank\">GEO my WP</a>! "
@@ -283,10 +269,9 @@ msgstr ""
 #: includes/admin/pages/class-gmw-form-editor.php:1943
 #: includes/admin/pages/class-gmw-form-editor.php:2037
 #: includes/admin/pages/class-gmw-form-editor.php:2190
-#: includes/admin/pages/class-gmw-settings.php:222
-#: includes/admin/pages/class-gmw-settings.php:245
-#: includes/admin/pages/class-gmw-settings.php:255
-#: includes/admin/pages/class-gmw-settings.php:265
+#: includes/admin/pages/class-gmw-settings.php:252
+#: includes/admin/pages/class-gmw-settings.php:275
+#: includes/admin/pages/class-gmw-settings.php:285
 #: plugins/bp-profile-search-geolocation/includes/admin/class-gmw-bp-profile-search-geolocation-admin.php:76
 #: plugins/buddypress-directory-geolocation/includes/admin/class-gmw-buddypress-directory-geolocation-admin-settings.php:90
 #: plugins/members-locator/includes/admin/class-gmw-members-locator-form-editor.php:176
@@ -654,9 +639,8 @@ msgstr ""
 
 #: includes/admin/class-gmw-form-settings-helper.php:2840
 #: includes/admin/pages/class-gmw-form-editor.php:893
-#: includes/admin/pages/tools/class-gmw-system-info.php:115
-#: includes/admin/pages/tools/class-gmw-system-info.php:123
-#: includes/admin/pages/tools/tabs/cache.php:76
+#: includes/admin/pages/tools/class-gmw-system-info.php:136
+#: includes/admin/pages/tools/tabs/cache.php:81
 msgid "Disabled"
 msgstr ""
 
@@ -715,7 +699,7 @@ msgstr ""
 #: includes/admin/class-gmw-form-settings-helper.php:2974
 #: includes/admin/class-gmw-form-settings-helper.php:3047
 #: includes/gmw-deprecated-functions.php:2017
-#: includes/location-form/includes/class-gmw-location-form.php:647
+#: includes/location-form/includes/class-gmw-location-form.php:641
 #: plugins/current-location/includes/class-gmw-current-location-widget.php:95
 #: plugins/single-location/includes/class-gmw-single-location-widget.php:110
 msgid "Street"
@@ -740,7 +724,7 @@ msgstr ""
 #: includes/admin/class-gmw-form-settings-helper.php:3049
 #: includes/admin/pages/import-export/class-gmw-meta-fields-importer.php:124
 #: includes/gmw-deprecated-functions.php:2018
-#: includes/location-form/includes/class-gmw-location-form.php:673
+#: includes/location-form/includes/class-gmw-location-form.php:667
 #: plugins/current-location/includes/class-gmw-current-location-widget.php:96
 #: plugins/single-location/includes/class-gmw-single-location-widget.php:111
 msgid "City"
@@ -842,7 +826,7 @@ msgid ""
 msgstr ""
 
 #: includes/admin/class-gmw-form-settings-helper.php:3029
-#: includes/location-form/includes/class-gmw-location-form.php:505
+#: includes/location-form/includes/class-gmw-location-form.php:499
 #: plugins/bp-profile-search-geolocation/includes/class-gmw-bp-profile-search-geolocation.php:106
 #: plugins/members-locator/includes/class-gmw-locations-component.php:89
 #: plugins/members-locator/includes/class-gmw-locations-component.php:123
@@ -856,15 +840,15 @@ msgstr ""
 #: includes/admin/class-gmw-form-settings-helper.php:3030
 #: includes/admin/pages/class-gmw-form-editor.php:1339
 #: includes/grid-stack/class-gmw-grid-stack.php:739
-#: includes/location-form/includes/class-gmw-location-form.php:511
-#: includes/location-form/includes/class-gmw-location-form.php:616
+#: includes/location-form/includes/class-gmw-location-form.php:505
+#: includes/location-form/includes/class-gmw-location-form.php:610
 #: plugins/buddypress-directory-geolocation/includes/class-gmw-buddypress-directory-geolocation.php:526
 #: plugins/single-location/includes/class-gmw-single-location-widget.php:109
 msgid "Address"
 msgstr ""
 
 #: includes/admin/class-gmw-form-settings-helper.php:3031
-#: includes/location-form/includes/class-gmw-location-form.php:517
+#: includes/location-form/includes/class-gmw-location-form.php:511
 msgid "Coordinates"
 msgstr ""
 
@@ -895,7 +879,7 @@ msgstr ""
 
 #: includes/admin/class-gmw-form-settings-helper.php:3050
 #: includes/gmw-deprecated-functions.php:2019
-#: includes/location-form/includes/class-gmw-location-form.php:686
+#: includes/location-form/includes/class-gmw-location-form.php:680
 #: plugins/current-location/includes/class-gmw-current-location-widget.php:97
 #: plugins/single-location/includes/class-gmw-single-location-widget.php:112
 msgid "State"
@@ -903,20 +887,20 @@ msgstr ""
 
 #: includes/admin/class-gmw-form-settings-helper.php:3052
 #: includes/gmw-deprecated-functions.php:2021
-#: includes/location-form/includes/class-gmw-location-form.php:711
+#: includes/location-form/includes/class-gmw-location-form.php:705
 #: plugins/current-location/includes/class-gmw-current-location-widget.php:99
 #: plugins/single-location/includes/class-gmw-single-location-widget.php:114
 msgid "Country"
 msgstr ""
 
 #: includes/admin/class-gmw-form-settings-helper.php:3053
-#: includes/location-form/includes/class-gmw-location-form.php:730
+#: includes/location-form/includes/class-gmw-location-form.php:724
 #: plugins/posts-locator/includes/admin/class-gmw-posts-locator-admin-settings.php:106
 msgid "Latitude"
 msgstr ""
 
 #: includes/admin/class-gmw-form-settings-helper.php:3054
-#: includes/location-form/includes/class-gmw-location-form.php:743
+#: includes/location-form/includes/class-gmw-location-form.php:737
 #: plugins/posts-locator/includes/admin/class-gmw-posts-locator-admin-settings.php:117
 msgid "Longitude"
 msgstr ""
@@ -1073,8 +1057,8 @@ msgstr ""
 
 #: includes/admin/class-gmw-forms-table.php:187
 #: includes/admin/pages/class-gmw-form-editor.php:285
-#: includes/admin/pages/tools/tabs/map-icons.php:186
-#: includes/location-form/includes/class-gmw-location-form.php:427
+#: includes/admin/pages/tools/tabs/map-icons.php:305
+#: includes/location-form/includes/class-gmw-location-form.php:421
 msgid "This action cannot be undone. Would you like to proceed?"
 msgstr ""
 
@@ -1176,9 +1160,9 @@ msgstr ""
 
 #: includes/admin/class-gmw-shortcodes-page.php:103
 msgid ""
-"Use any of the address components, comma separated ( ex. street,city,state,"
-"zipcode,county ) or use address for the full address, to display the address "
-"on the screen once the user's location was found."
+"Use any of the address components, comma separated ( ex. "
+"street,city,state,zipcode,county ) or use address for the full address, to "
+"display the address on the screen once the user's location was found."
 msgstr ""
 
 #: includes/admin/class-gmw-shortcodes-page.php:108
@@ -1294,67 +1278,66 @@ msgstr ""
 msgid "Shortcode Examples"
 msgstr ""
 
-#: includes/admin/class-gmw-tracking.php:88
-#: includes/admin/pages/class-gmw-settings.php:244
+#: includes/admin/class-gmw-tracking.php:96
 msgid "Enable Usage Tracking"
 msgstr ""
 
-#: includes/admin/class-gmw-tracking.php:89
+#: includes/admin/class-gmw-tracking.php:97
 msgid ""
 "Allow GEO my WP to track the plugin usage on your site. Tracking non-"
 "sensitive data can help us improve GEO my WP plugin."
 msgstr ""
 
-#: includes/admin/class-gmw-tracking.php:90
+#: includes/admin/class-gmw-tracking.php:98
 msgid "*You can change this setting at any time from GEO my WP Settings page."
 msgstr ""
 
-#: includes/admin/class-gmw-tracking.php:93
+#: includes/admin/class-gmw-tracking.php:101
 msgid "Allow tracking"
 msgstr ""
 
-#: includes/admin/class-gmw-tracking.php:94
+#: includes/admin/class-gmw-tracking.php:102
 msgid "Do not allow tracking"
 msgstr ""
 
-#: includes/admin/gmw-admin-functions.php:31
+#: includes/admin/gmw-admin-functions.php:49
 msgid "GEO my WP posts locations db table successfully updated."
 msgstr ""
 
-#: includes/admin/gmw-admin-functions.php:32
+#: includes/admin/gmw-admin-functions.php:50
 msgid "GEO my WP members locations db table successfully updated."
 msgstr ""
 
-#: includes/admin/gmw-admin-functions.php:33
+#: includes/admin/gmw-admin-functions.php:51
 msgid "Thank you for helping us improve GEO my WP."
 msgstr ""
 
-#: includes/admin/gmw-admin-functions.php:217
+#: includes/admin/gmw-admin-functions.php:230
 msgid "Docs"
 msgstr ""
 
-#: includes/admin/gmw-admin-functions.php:226
+#: includes/admin/gmw-admin-functions.php:239
 #: includes/admin/pages/class-gmw-extensions.php:941
 msgid "Support"
 msgstr ""
 
-#: includes/admin/gmw-admin-functions.php:235
+#: includes/admin/gmw-admin-functions.php:248
 msgid "Demo"
 msgstr ""
 
-#: includes/admin/gmw-admin-functions.php:244
+#: includes/admin/gmw-admin-functions.php:257
 msgid "Donate"
 msgstr ""
 
-#: includes/admin/gmw-admin-functions.php:261
+#: includes/admin/gmw-admin-functions.php:274
 msgid "Love"
 msgstr ""
 
-#: includes/admin/gmw-admin-functions.php:270
+#: includes/admin/gmw-admin-functions.php:283
 msgid "Like"
 msgstr ""
 
-#: includes/admin/gmw-admin-functions.php:279
+#: includes/admin/gmw-admin-functions.php:292
 msgid "Follow"
 msgstr ""
 
@@ -1416,7 +1399,7 @@ msgid "Activated"
 msgstr ""
 
 #: includes/admin/pages/class-gmw-extensions.php:457
-#: includes/admin/updater/class-gmw-license.php:484
+#: includes/admin/updater/class-gmw-license.php:485
 msgid "Activation failed"
 msgstr ""
 
@@ -1433,7 +1416,7 @@ msgid "Deactivated"
 msgstr ""
 
 #: includes/admin/pages/class-gmw-extensions.php:492
-#: includes/admin/updater/class-gmw-license.php:465
+#: includes/admin/updater/class-gmw-license.php:466
 msgid "Deactivation failed"
 msgstr ""
 
@@ -1441,13 +1424,18 @@ msgstr ""
 #: includes/admin/pages/class-gmw-extensions.php:638
 #: includes/admin/pages/class-gmw-extensions.php:746
 #: includes/admin/pages/class-gmw-form-editor.php:3541
-#: includes/admin/pages/import-export/class-gmw-export.php:192
+#: includes/admin/pages/import-export/class-gmw-export.php:187
 #: includes/admin/pages/import-export/gmw-csv-import.php:30
 #: includes/admin/pages/import-export/locations-importer/class-gmw-locations-importer.php:695
 #: includes/admin/updater/class-gmw-plugins-updater.php:489
-#: includes/location-form/includes/class-gmw-location-form.php:1431
-#: includes/location-form/includes/class-gmw-location-form.php:1465
-#: includes/location-form/includes/class-gmw-location-form.php:1645
+#: includes/location-form/includes/class-gmw-location-form.php:1477
+#: includes/location-form/includes/class-gmw-location-form.php:1511
+#: includes/location-form/includes/class-gmw-location-form.php:1595
+#: includes/location-form/includes/class-gmw-location-form.php:1599
+#: includes/location-form/includes/class-gmw-location-form.php:1603
+#: includes/location-form/includes/class-gmw-location-form.php:1610
+#: includes/location-form/includes/class-gmw-location-form.php:1717
+#: includes/location-form/includes/class-gmw-location-form.php:1741
 #: plugins/current-location/includes/class-gmw-current-location.php:688
 msgid "Error"
 msgstr ""
@@ -2282,10 +2270,10 @@ msgid ""
 msgstr ""
 
 #: includes/admin/pages/class-gmw-form-editor.php:1477
-#: includes/location-form/includes/class-gmw-location-form.php:528
-#: includes/location-form/includes/class-gmw-location-form.php:888
-#: includes/location-form/includes/class-gmw-location-form.php:892
-#: includes/location-form/includes/class-gmw-location-form.php:972
+#: includes/location-form/includes/class-gmw-location-form.php:522
+#: includes/location-form/includes/class-gmw-location-form.php:882
+#: includes/location-form/includes/class-gmw-location-form.php:886
+#: includes/location-form/includes/class-gmw-location-form.php:966
 msgid "Hours of Operation"
 msgstr ""
 
@@ -2296,7 +2284,7 @@ msgid ""
 msgstr ""
 
 #: includes/admin/pages/class-gmw-form-editor.php:1487
-#: includes/admin/pages/class-gmw-settings.php:422
+#: includes/admin/pages/class-gmw-settings.php:452
 msgid "Styling"
 msgstr ""
 
@@ -2682,7 +2670,7 @@ msgid "Saving form failed"
 msgstr ""
 
 #: includes/admin/pages/class-gmw-form-editor.php:2839
-#: includes/admin/pages/class-gmw-settings.php:1228
+#: includes/admin/pages/class-gmw-settings.php:1263
 msgid "Save Changes"
 msgstr ""
 
@@ -2734,41 +2722,41 @@ msgstr ""
 msgid "Create new form"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:191
-#: includes/admin/pages/class-gmw-settings.php:1095
+#: includes/admin/pages/class-gmw-settings.php:221
+#: includes/admin/pages/class-gmw-settings.php:1130
 msgid "General Settings"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:194
+#: includes/admin/pages/class-gmw-settings.php:224
 msgid "GEO my WP general settings."
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:202
+#: includes/admin/pages/class-gmw-settings.php:232
 msgid "Default Region"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:203
+#: includes/admin/pages/class-gmw-settings.php:233
 msgid ""
 "Select the region that will be used by the API provider by default ( such as "
 "when geocoding an address )."
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:212
+#: includes/admin/pages/class-gmw-settings.php:242
 msgid "Default Language"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:213
+#: includes/admin/pages/class-gmw-settings.php:243
 msgid ""
 "Select the default language that will be used by the API provider by "
 "default. This will affect the language of the map and the address "
 "autocomplete feature."
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:221
+#: includes/admin/pages/class-gmw-settings.php:251
 msgid "Auto Locator"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:223
+#: includes/admin/pages/class-gmw-settings.php:253
 msgid ""
 "When enabled, GEO my WP will try to retrieve the user's current location "
 "when first visiting your website. If a location was found, it will be saved "
@@ -2776,11 +2764,11 @@ msgid ""
 "dynamically displaying results nearby the user."
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:232
+#: includes/admin/pages/class-gmw-settings.php:262
 msgid "Results Page"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:233
+#: includes/admin/pages/class-gmw-settings.php:263
 msgid ""
 "Select the page that will display the search result of GEO my WP's forms "
 "when using the Search Form widget. Then place the shortcode <code>[gmw "
@@ -2789,87 +2777,82 @@ msgid ""
 "overriden per-form via the form settings."
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:246
-msgid "Allow GEO my WP track the plugin usage on your site."
-msgstr ""
-
-#: includes/admin/pages/class-gmw-settings.php:254
+#: includes/admin/pages/class-gmw-settings.php:274
 msgid "Minimize Admin Settings"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:256
+#: includes/admin/pages/class-gmw-settings.php:276
 msgid "Keep admin settings minimized by default for a cleaner look."
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:264
+#: includes/admin/pages/class-gmw-settings.php:284
 msgid "Hide Admin Notices"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:266
+#: includes/admin/pages/class-gmw-settings.php:286
 msgid "Hide admin notices on GEO my WP's admin pages."
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:276
+#: includes/admin/pages/class-gmw-settings.php:296
 msgid "Maps & Geocoders"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:279
+#: includes/admin/pages/class-gmw-settings.php:299
 msgid "Maps and geocoders settings."
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:285
+#: includes/admin/pages/class-gmw-settings.php:305
 msgid "Maps & Geocoding Provider"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:286
+#: includes/admin/pages/class-gmw-settings.php:306
 msgid "Select the maps & geocoding provider that you would like to use."
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:296
+#: includes/admin/pages/class-gmw-settings.php:316
 msgid "Maps Provider"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:297
+#: includes/admin/pages/class-gmw-settings.php:317
 msgid "Select the maps provider that you would like to use."
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:305
+#: includes/admin/pages/class-gmw-settings.php:325
 msgid "Nominatim ( OpenStreetMap )"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:311
+#: includes/admin/pages/class-gmw-settings.php:331
 msgid "Enter email address"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:312
-msgid "Valid Email Address"
+#: includes/admin/pages/class-gmw-settings.php:332
+msgid "Nominatim contact email"
 msgstr ""
 
-#. translators: %1$s: link, %2$s: link.
-#: includes/admin/pages/class-gmw-settings.php:315
+#. translators: 1: Nominatim website URL, 2: Nominatim usage policy URL.
+#: includes/admin/pages/class-gmw-settings.php:335
 #, php-format
 msgid ""
-"Nominatim uses OpenStreetMap data for its geocoding services. It is free to "
-"use but requires a valid email address. <br />Visit <a href=\"%1$s\" "
-"target=\"_blank\">this page</a> to learn more about Nominatim and <a "
-"href=\"%2$s\" target=\"_blank\">this page</a> to learn about its usage "
-"policy."
+"Your server includes this optional email address in geocoding requests to <a "
+"href=\"%1$s\" target=\"_blank\">Nominatim</a>. GEO my WP keeps it out of the "
+"JavaScript sent to visitors. Use a dedicated contact address if possible. "
+"Review the <a href=\"%2$s\" target=\"_blank\">Nominatim usage policy</a>."
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:332
+#: includes/admin/pages/class-gmw-settings.php:352
 msgid "LocationIQ"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:338
+#: includes/admin/pages/class-gmw-settings.php:358
 msgid "Enter your locationIQ access token"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:339
+#: includes/admin/pages/class-gmw-settings.php:359
 msgid "LocationIQ Access Token"
 msgstr ""
 
 #. translators: %s: link to LocationIQ website.
-#: includes/admin/pages/class-gmw-settings.php:342
+#: includes/admin/pages/class-gmw-settings.php:362
 #, php-format
 msgid ""
 "LocationIQ requires an Access Token. It offers a free Access Token that you "
@@ -2879,12 +2862,12 @@ msgid ""
 "set up your Access Token."
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:358
+#: includes/admin/pages/class-gmw-settings.php:378
 msgid "Google Maps API Settings"
 msgstr ""
 
 #. translators: %s: link.
-#: includes/admin/pages/class-gmw-settings.php:361
+#: includes/admin/pages/class-gmw-settings.php:381
 #, php-format
 msgid ""
 "GEO my WP requires two Google Maps API keys: A Browser and a Server API "
@@ -2892,28 +2875,28 @@ msgid ""
 "generate both API keys."
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:369
+#: includes/admin/pages/class-gmw-settings.php:389
 msgid "Google Maps Browser ( client-side ) API key"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:370
+#: includes/admin/pages/class-gmw-settings.php:390
 msgid "Google MapsBrowser API key"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:371
+#: includes/admin/pages/class-gmw-settings.php:391
 msgid ""
 "The browser API key is responsible for generating the maps, directions, "
 "address autocomplete feature, and it performs client-side geocoding when "
 "using the location form."
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:378
-#: includes/admin/pages/class-gmw-settings.php:379
+#: includes/admin/pages/class-gmw-settings.php:398
+#: includes/admin/pages/class-gmw-settings.php:399
 msgid "Google Maps Server API key"
 msgstr ""
 
 #. translators: %1$s: oen <a> tag, %2$s: close </a> tag.
-#: includes/admin/pages/class-gmw-settings.php:382
+#: includes/admin/pages/class-gmw-settings.php:402
 #, php-format
 msgid ""
 "The server API key is responsible for server side geocoding. Without this "
@@ -2921,155 +2904,152 @@ msgid ""
 "and entering your server API key, you can test it %1$shere%2$s."
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:422
+#: includes/admin/pages/class-gmw-settings.php:412
 msgid "Use Legacy Places API"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:424
+#: includes/admin/pages/class-gmw-settings.php:413
+#: includes/admin/pages/class-gmw-settings.php:423
+#: includes/admin/pages/class-gmw-settings.php:433
+#: includes/admin/pages/tools/class-gmw-system-info.php:135
+#: includes/admin/pages/tools/tabs/cache.php:64
+#: plugins/buddypress-directory-geolocation/includes/admin/class-gmw-buddypress-directory-geolocation-admin-settings.php:172
+#: plugins/buddypress-directory-geolocation/includes/admin/class-gmw-buddypress-directory-geolocation-admin-settings.php:195
+msgid "Enabled"
+msgstr ""
+
+#: includes/admin/pages/class-gmw-settings.php:414
 msgid ""
 "Use the original Google address autocomplete widget. Uncheck this only after "
 "enabling Places API (New) in your Google Cloud project and allowing it in "
 "your browser API key restrictions."
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:432
+#: includes/admin/pages/class-gmw-settings.php:422
 msgid "Disable Google Maps Advanced Markers"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:423
-#: includes/admin/pages/class-gmw-settings.php:433
-#: includes/admin/pages/class-gmw-settings.php:443
-#: includes/admin/pages/tools/class-gmw-system-info.php:115
-#: includes/admin/pages/tools/class-gmw-system-info.php:123
-#: includes/admin/pages/tools/tabs/cache.php:59
-#: plugins/buddypress-directory-geolocation/includes/admin/class-gmw-buddypress-directory-geolocation-admin-settings.php:172
-#: plugins/buddypress-directory-geolocation/includes/admin/class-gmw-buddypress-directory-geolocation-admin-settings.php:195
-msgid "Enabled"
-msgstr ""
-
-#: includes/admin/pages/class-gmw-settings.php:434
+#: includes/admin/pages/class-gmw-settings.php:424
 msgid ""
 "Check this checkbox to disable Google Maps Advanced Markers library and use "
 "the legacy marker instead. Please note that the legacy marker is now "
 "deprecated and some features might be missing when using it."
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:402
+#: includes/admin/pages/class-gmw-settings.php:432
 msgid "Google Maps API For China"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:404
+#: includes/admin/pages/class-gmw-settings.php:434
 msgid ""
 "Enable this if your server is located in China and Google Maps features are "
 "not working properly on your site."
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:425
+#: includes/admin/pages/class-gmw-settings.php:455
 msgid "Colors and styling options."
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:430
+#: includes/admin/pages/class-gmw-settings.php:460
 msgid "Main Colors"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:431
+#: includes/admin/pages/class-gmw-settings.php:461
 msgid ""
 "Manage some of the colors that GEO my WP uses in various places in the "
 "plugin."
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:438
+#: includes/admin/pages/class-gmw-settings.php:468
 msgid "Primary Color"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:451
+#: includes/admin/pages/class-gmw-settings.php:481
 msgid "Primary Hover Color"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:464
+#: includes/admin/pages/class-gmw-settings.php:494
 msgid "Primary Font Color"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:477
+#: includes/admin/pages/class-gmw-settings.php:507
 msgid "Secondary Color"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:490
+#: includes/admin/pages/class-gmw-settings.php:520
 msgid "Secondary Hover Color"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:503
+#: includes/admin/pages/class-gmw-settings.php:533
 msgid "Secondary Font Color"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:516
+#: includes/admin/pages/class-gmw-settings.php:546
 msgid "Accent Color"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:529
+#: includes/admin/pages/class-gmw-settings.php:559
 msgid "Accent Hover Color"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:542
+#: includes/admin/pages/class-gmw-settings.php:572
 msgid "Accent Font Color"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:556
+#: includes/admin/pages/class-gmw-settings.php:586
 msgid "Notices Color"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:557
+#: includes/admin/pages/class-gmw-settings.php:587
 msgid "Manage the colors of GEO my WP's notices."
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:564
+#: includes/admin/pages/class-gmw-settings.php:594
 msgid "Success Notice Color"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:577
+#: includes/admin/pages/class-gmw-settings.php:607
 msgid "Failed Notice Color"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:590
+#: includes/admin/pages/class-gmw-settings.php:620
 msgid "Info / Warning Notice Color"
 msgstr ""
 
-#: includes/admin/pages/class-gmw-settings.php:603
+#: includes/admin/pages/class-gmw-settings.php:633
 msgid "Processing Notice Color"
 msgstr ""
 
-#: includes/admin/pages/import-export/class-gmw-export.php:192
+#: includes/admin/pages/import-export/class-gmw-export.php:187
 msgid "You do not have permission to export data."
 msgstr ""
 
-#: includes/admin/pages/import-export/class-gmw-import-export-page.php:56
+#: includes/admin/pages/import-export/class-gmw-import-export-page.php:67
 msgid "Data successfully imported."
 msgstr ""
 
-#: includes/admin/pages/import-export/class-gmw-import-export-page.php:57
+#: includes/admin/pages/import-export/class-gmw-import-export-page.php:68
 msgid "Data import failed."
 msgstr ""
 
-#: includes/admin/pages/import-export/class-gmw-import-export-page.php:139
+#: includes/admin/pages/import-export/class-gmw-import-export-page.php:150
 msgid "General Data"
 msgstr ""
 
-#: includes/admin/pages/import-export/class-gmw-import-export-page.php:149
+#: includes/admin/pages/import-export/class-gmw-import-export-page.php:160
 msgid "Location Tables"
 msgstr ""
 
-#: includes/admin/pages/import-export/class-gmw-import-export-page.php:162
-#: includes/admin/pages/tools/tabs/map-icons.php:152
+#: includes/admin/pages/import-export/class-gmw-import-export-page.php:173
 #: plugins/posts-locator/loader.php:124
 msgid "Posts Locator"
 msgstr ""
 
-#: includes/admin/pages/import-export/class-gmw-import-export-page.php:174
+#: includes/admin/pages/import-export/class-gmw-import-export-page.php:185
 msgid "Members Locator"
 msgstr ""
 
-#: includes/admin/pages/import-export/class-gmw-import-export-page.php:186
-#: includes/admin/pages/tools/tabs/map-icons.php:155
+#: includes/admin/pages/import-export/class-gmw-import-export-page.php:197
 msgid "Users Locator"
 msgstr ""
 
@@ -3119,7 +3099,7 @@ msgstr ""
 
 #: includes/admin/pages/import-export/class-gmw-meta-fields-importer.php:128
 #: includes/gmw-deprecated-functions.php:2020
-#: includes/location-form/includes/class-gmw-location-form.php:698
+#: includes/location-form/includes/class-gmw-location-form.php:692
 msgid "Zipcode"
 msgstr ""
 
@@ -3161,7 +3141,7 @@ msgid "Email"
 msgstr ""
 
 #: includes/admin/pages/import-export/class-gmw-meta-fields-importer.php:138
-#: includes/location-form/includes/class-gmw-location-form.php:873
+#: includes/location-form/includes/class-gmw-location-form.php:867
 msgid "Website"
 msgstr ""
 
@@ -3191,7 +3171,7 @@ msgstr ""
 
 #: includes/admin/pages/import-export/class-gmw-meta-fields-importer.php:254
 #: includes/admin/pages/import-export/locations-importer/class-gmw-locations-importer.php:164
-#: includes/admin/pages/import-export/tabs/forms.php:143
+#: includes/admin/pages/import-export/tabs/forms.php:148
 #: includes/admin/pages/import-export/tabs/gmw-data.php:133
 #: includes/admin/pages/import-export/tabs/location-tables.php:117
 msgid "Import"
@@ -3204,12 +3184,12 @@ msgid ""
 msgstr ""
 
 #: includes/admin/pages/import-export/gmw-csv-import.php:30
+#: includes/admin/pages/import-export/tabs/gmw-data.php:225
 msgid "You do not have permission to import data."
 msgstr ""
 
 #: includes/admin/pages/import-export/gmw-csv-import.php:34
-#: includes/admin/pages/import-export/tabs/forms.php:254
-#: includes/admin/pages/import-export/tabs/gmw-data.php:239
+#: includes/admin/pages/import-export/tabs/forms.php:267
 #: includes/admin/pages/import-export/tabs/location-tables.php:209
 msgid "Please upload a file to import"
 msgstr ""
@@ -3274,9 +3254,9 @@ msgid "Action class name is missing"
 msgstr ""
 
 #: includes/admin/pages/import-export/locations-importer/class-gmw-locations-importer.php:695
-#: includes/location-form/includes/class-gmw-location-form.php:1431
-#: includes/location-form/includes/class-gmw-location-form.php:1465
-#: includes/location-form/includes/class-gmw-location-form.php:1645
+#: includes/location-form/includes/class-gmw-location-form.php:1477
+#: includes/location-form/includes/class-gmw-location-form.php:1511
+#: includes/location-form/includes/class-gmw-location-form.php:1717
 #: plugins/current-location/includes/class-gmw-current-location.php:688
 msgid "Trying to cheat or something?"
 msgstr ""
@@ -3287,55 +3267,77 @@ msgstr ""
 msgid "Calling to undefined class %s"
 msgstr ""
 
-#: includes/admin/pages/import-export/tabs/forms.php:35
+#: includes/admin/pages/import-export/tabs/forms.php:40
 msgid "Export Forms"
 msgstr ""
 
-#: includes/admin/pages/import-export/tabs/forms.php:40
+#: includes/admin/pages/import-export/tabs/forms.php:45
 msgid ""
 "Select the forms you would like to export then click the \"Export\" button "
 "to generate a .json file."
 msgstr ""
 
-#: includes/admin/pages/import-export/tabs/forms.php:57
+#: includes/admin/pages/import-export/tabs/forms.php:62
 msgid "All forms"
 msgstr ""
 
-#: includes/admin/pages/import-export/tabs/forms.php:92
+#: includes/admin/pages/import-export/tabs/forms.php:97
 #: includes/admin/pages/import-export/tabs/gmw-data.php:77
 msgid "Export"
 msgstr ""
 
-#: includes/admin/pages/import-export/tabs/forms.php:105
+#: includes/admin/pages/import-export/tabs/forms.php:110
 msgid "There are no forms to export"
 msgstr ""
 
-#: includes/admin/pages/import-export/tabs/forms.php:123
+#: includes/admin/pages/import-export/tabs/forms.php:128
 msgid "Import Forms"
 msgstr ""
 
-#: includes/admin/pages/import-export/tabs/forms.php:128
+#: includes/admin/pages/import-export/tabs/forms.php:133
 msgid "Select the .json file that you would like to import then click Import."
 msgstr ""
 
-#: includes/admin/pages/import-export/tabs/forms.php:177
+#: includes/admin/pages/import-export/tabs/forms.php:181
+msgid "You do not have permission to export forms."
+msgstr ""
+
+#: includes/admin/pages/import-export/tabs/forms.php:186
 msgid ""
 "You must check at least one checkbox of a form that you would like to export."
 msgstr ""
 
-#: includes/admin/pages/import-export/tabs/forms.php:192
+#: includes/admin/pages/import-export/tabs/forms.php:201
 msgid "gmw_get_forms function not exists."
 msgstr ""
 
-#: includes/admin/pages/import-export/tabs/forms.php:201
+#: includes/admin/pages/import-export/tabs/forms.php:210
 msgid "There are no forms to export."
 msgstr ""
 
-#: includes/admin/pages/import-export/tabs/forms.php:326
+#: includes/admin/pages/import-export/tabs/forms.php:252
+msgid "You do not have permission to import forms."
+msgstr ""
+
+#: includes/admin/pages/import-export/tabs/forms.php:273
+#: includes/admin/pages/import-export/tabs/forms.php:282
+msgid "Please upload a valid forms export file."
+msgstr ""
+
+#: includes/admin/pages/import-export/tabs/forms.php:292
+#: includes/admin/pages/import-export/tabs/forms.php:297
+msgid "The forms export contains invalid form data."
+msgstr ""
+
+#: includes/admin/pages/import-export/tabs/forms.php:304
+msgid "The forms export contains invalid form settings."
+msgstr ""
+
+#: includes/admin/pages/import-export/tabs/forms.php:372
 msgid "There were no forms to import."
 msgstr ""
 
-#: includes/admin/pages/import-export/tabs/forms.php:327
+#: includes/admin/pages/import-export/tabs/forms.php:373
 msgid "Forms successfully imported."
 msgstr ""
 
@@ -3380,9 +3382,14 @@ msgid ""
 "export."
 msgstr ""
 
-#: includes/admin/pages/import-export/tabs/gmw-data.php:221
+#: includes/admin/pages/import-export/tabs/gmw-data.php:382
+msgid "The selected items already match this backup. No changes were needed."
+msgstr ""
+
+#: includes/admin/pages/import-export/tabs/gmw-data.php:383
 msgid ""
-"You must check at least on checkbox of an item that you would like to import"
+"Some changes were saved, but others failed. Review the saved settings and "
+"license information before trying again."
 msgstr ""
 
 #: includes/admin/pages/import-export/tabs/gmw-v-3-import.php:64
@@ -3572,350 +3579,373 @@ msgid ""
 "into GEO my WP database."
 msgstr ""
 
-#: includes/admin/pages/tools/class-gmw-system-info.php:113
-#: includes/admin/pages/tools/class-gmw-system-info.php:114
-msgid "Yes"
+#: includes/admin/pages/tools/class-gmw-system-info.php:133
+msgid "Configured"
 msgstr ""
 
-#: includes/admin/pages/tools/class-gmw-system-info.php:113
-#: includes/admin/pages/tools/class-gmw-system-info.php:114
-msgid "No"
+#: includes/admin/pages/tools/class-gmw-system-info.php:134
+msgid "Not configured"
 msgstr ""
 
-#: includes/admin/pages/tools/class-gmw-system-info.php:115
-msgid "Not Set"
+#: includes/admin/pages/tools/class-gmw-system-info.php:225
+msgid "You are not allowed to download system information."
 msgstr ""
 
-#: includes/admin/pages/tools/class-gmw-system-info.php:116
-msgid "Acceptable"
+#: includes/admin/pages/tools/class-gmw-system-info.php:237
+msgid "The download request could not be verified."
 msgstr ""
 
-#: includes/admin/pages/tools/class-gmw-system-info.php:116
-msgid "Too Long"
-msgstr ""
-
-#: includes/admin/pages/tools/class-gmw-system-info.php:117
-#: includes/admin/pages/tools/class-gmw-system-info.php:118
-#: includes/admin/pages/tools/class-gmw-system-info.php:121
-msgid "n/a"
-msgstr ""
-
-#: includes/admin/pages/tools/class-gmw-system-info.php:119
-#: includes/admin/pages/tools/class-gmw-system-info.php:124
-#: includes/admin/pages/tools/class-gmw-system-info.php:125
-msgid "On"
-msgstr ""
-
-#: includes/admin/pages/tools/class-gmw-system-info.php:119
-#: includes/admin/pages/tools/class-gmw-system-info.php:124
-#: includes/admin/pages/tools/class-gmw-system-info.php:125
-msgid "Off"
-msgstr ""
-
-#: includes/admin/pages/tools/class-gmw-system-info.php:126
-msgid "Your server supports fsockopen."
-msgstr ""
-
-#: includes/admin/pages/tools/class-gmw-system-info.php:126
-msgid "Your server does not support fsockopen."
-msgstr ""
-
-#: includes/admin/pages/tools/class-gmw-system-info.php:127
-msgid "Your server supports cURL."
-msgstr ""
-
-#: includes/admin/pages/tools/class-gmw-system-info.php:127
-msgid "Your server does not support cURL."
-msgstr ""
-
-#: includes/admin/pages/tools/class-gmw-system-info.php:128
-msgid "Your server has the SOAP Client enabled."
-msgstr ""
-
-#: includes/admin/pages/tools/class-gmw-system-info.php:128
-msgid "Your server does not have the SOAP Client enabled."
-msgstr ""
-
-#: includes/admin/pages/tools/class-gmw-system-info.php:129
-msgid "Your server has SUHOSIN installed."
-msgstr ""
-
-#: includes/admin/pages/tools/class-gmw-system-info.php:129
-msgid "Your server does not have SUHOSIN installed."
-msgstr ""
-
-#: includes/admin/pages/tools/class-gmw-system-info.php:130
-msgid "Your server has OpenSSL installed."
-msgstr ""
-
-#: includes/admin/pages/tools/class-gmw-system-info.php:130
-msgid "Your server does not have OpenSSL installed."
-msgstr ""
-
-#: includes/admin/pages/tools/class-gmw-system-info.php:352
+#: includes/admin/pages/tools/class-gmw-system-info.php:241
 msgid "Report Generated: "
 msgstr ""
 
-#: includes/admin/pages/tools/class-gmw-system-info.php:388
-#: includes/admin/pages/tools/class-gmw-system-info.php:393
+#: includes/admin/pages/tools/class-gmw-system-info.php:278
+msgid "Copied!"
+msgstr ""
+
+#: includes/admin/pages/tools/class-gmw-system-info.php:293
 msgid "Download system info file"
 msgstr ""
 
-#: includes/admin/pages/tools/class-gmw-system-info.php:389
-#: includes/admin/pages/tools/class-gmw-system-info.php:394
+#: includes/admin/pages/tools/class-gmw-system-info.php:294
 msgid "Copy to clipboard"
 msgstr ""
 
-#: includes/admin/pages/tools/class-gmw-tools.php:123
+#: includes/admin/pages/tools/class-gmw-tools.php:136
 msgid "System Info"
 msgstr ""
 
-#: includes/admin/pages/tools/class-gmw-tools.php:128
+#: includes/admin/pages/tools/class-gmw-tools.php:141
 msgid "API Testing"
 msgstr ""
 
-#: includes/admin/pages/tools/class-gmw-tools.php:133
-#: includes/admin/pages/tools/tabs/reset-gmw.php:36
+#: includes/admin/pages/tools/class-gmw-tools.php:146
+#: includes/admin/pages/tools/tabs/reset-gmw.php:73
 msgid "Uninstall GEO my WP"
 msgstr ""
 
-#: includes/admin/pages/tools/class-gmw-tools.php:139
-#: includes/admin/pages/tools/tabs/map-icons.php:69
+#: includes/admin/pages/tools/class-gmw-tools.php:152
+#: includes/admin/pages/tools/tabs/map-icons.php:199
 msgid "Map Icons"
 msgstr ""
 
-#: includes/admin/pages/tools/class-gmw-tools.php:145
+#: includes/admin/pages/tools/class-gmw-tools.php:158
 msgid "Cache"
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/api-testing.php:37
+#: includes/admin/pages/tools/tabs/api-testing.php:42
 msgid "Google Maps Server API Key Test"
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/api-testing.php:42
+#: includes/admin/pages/tools/tabs/api-testing.php:47
 msgid ""
 "To test your Google Maps server API key, the plugin will try to geocode a "
 "default address and will return a success or failed message."
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/api-testing.php:46
+#: includes/admin/pages/tools/tabs/api-testing.php:51
 msgid "Test Google Maps Server API Key"
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/api-testing.php:95
-msgid "Geocoder Failed!"
+#: includes/admin/pages/tools/tabs/api-testing.php:87
+msgid ""
+"Check your server API key, its restrictions and access to the Geocoding API."
+msgstr ""
+
+#: includes/admin/pages/tools/tabs/api-testing.php:88
+msgid "Check your API key, billing settings and daily usage limit."
+msgstr ""
+
+#: includes/admin/pages/tools/tabs/api-testing.php:89
+msgid "Check your Geocoding API quota and try again later."
+msgstr ""
+
+#: includes/admin/pages/tools/tabs/api-testing.php:90
+msgid "Google could not process the test request."
+msgstr ""
+
+#: includes/admin/pages/tools/tabs/api-testing.php:91
+msgid "Google could not find the test address."
+msgstr ""
+
+#: includes/admin/pages/tools/tabs/api-testing.php:92
+msgid "Google encountered a temporary error. Try again later."
 msgstr ""
 
 #: includes/admin/pages/tools/tabs/api-testing.php:98
 msgid ""
-"There seems to be an issue with your Google Maps API Server Key. Geocoding "
-"failed with the error message:"
+"The server could not verify the API key. Check the connection to Google and "
+"try again."
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/api-testing.php:100
-msgid "( Show error details )"
+#: includes/admin/pages/tools/tabs/api-testing.php:103
+msgid "Geocoder Failed!"
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/api-testing.php:114
+#: includes/admin/pages/tools/tabs/api-testing.php:116
 msgid "Geocoder success!"
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/api-testing.php:117
+#: includes/admin/pages/tools/tabs/api-testing.php:119
 msgid "Your Google Maps server API key appears to be working properly."
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/cache.php:36
-msgid "GEO my WP Internal Cache Status"
+#: includes/admin/pages/tools/tabs/api-testing.php:137
+msgid "You are not allowed to test the server API key."
+msgstr ""
+
+#: includes/admin/pages/tools/tabs/api-testing.php:149
+msgid "The server API key test could not be verified."
 msgstr ""
 
 #: includes/admin/pages/tools/tabs/cache.php:41
+msgid "GEO my WP Internal Cache Status"
+msgstr ""
+
+#: includes/admin/pages/tools/tabs/cache.php:46
 msgid "Check this checkbox to enable the internal cache of GEO my WP."
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/cache.php:53
+#: includes/admin/pages/tools/tabs/cache.php:58
 msgid "Cache Status:"
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/cache.php:65
+#: includes/admin/pages/tools/tabs/cache.php:70
 msgid "Disable Cache"
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/cache.php:84
+#: includes/admin/pages/tools/tabs/cache.php:89
 msgid "Enable Cache"
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/cache.php:113
+#: includes/admin/pages/tools/tabs/cache.php:118
 msgid "Clear Internal Cache"
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/cache.php:118
+#: includes/admin/pages/tools/tabs/cache.php:123
 msgid "Check the cache items that you would like to clear."
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/cache.php:131
+#. translators: %s: Number of cached search queries.
+#: includes/admin/pages/tools/tabs/cache.php:138
 #, php-format
 msgid "Search queries ( %s entries )"
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/cache.php:136
+#. translators: %s: Number of cached geocoding results.
+#: includes/admin/pages/tools/tabs/cache.php:146
 #, php-format
 msgid "Geocoded data ( %s entries )"
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/cache.php:143
+#: includes/admin/pages/tools/tabs/cache.php:154
 msgid "Clear Cache"
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/cache.php:154
+#: includes/admin/pages/tools/tabs/cache.php:165
 msgid "Clear cache"
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/cache.php:157
+#: includes/admin/pages/tools/tabs/cache.php:168
 msgid "transients deleted"
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/cache.php:224
+#: includes/admin/pages/tools/tabs/cache.php:190
+#: includes/admin/pages/tools/tabs/cache.php:227
+msgid "You are not allowed to manage the cache."
+msgstr ""
+
+#: includes/admin/pages/tools/tabs/cache.php:202
+#: includes/admin/pages/tools/tabs/cache.php:239
+msgid "The cache request could not be verified."
+msgstr ""
+
+#: includes/admin/pages/tools/tabs/cache.php:206
+msgid "Select a valid cache action."
+msgstr ""
+
+#: includes/admin/pages/tools/tabs/cache.php:243
 msgid "You must check at least one cache item that you would like to clear."
 msgstr ""
 
+#: includes/admin/pages/tools/tabs/cache.php:255
+msgid "Select valid cache items to clear."
+msgstr ""
+
+#: includes/admin/pages/tools/tabs/cache.php:260
+msgid "Select each cache item only once."
+msgstr ""
+
+#: includes/admin/pages/tools/tabs/cache.php:266
+msgid "The selected cache items could not be cleared."
+msgstr ""
+
 #. translators: %s: addon name.
-#: includes/admin/pages/tools/tabs/map-icons.php:44
+#: includes/admin/pages/tools/tabs/map-icons.php:181
 #, php-format
 msgid "%s Map Icons"
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/map-icons.php:95
+#: includes/admin/pages/tools/tabs/map-icons.php:223
 msgid "Delete Map Icons"
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/map-icons.php:99
+#: includes/admin/pages/tools/tabs/map-icons.php:227
 msgid ""
 "Select the icons that you would like to delete then click the \"Delete "
 "Icons\" button."
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/map-icons.php:104
+#: includes/admin/pages/tools/tabs/map-icons.php:232
 msgid "Delete Icons"
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/map-icons.php:117
+#: includes/admin/pages/tools/tabs/map-icons.php:245
 msgid "Upload Map Icons"
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/map-icons.php:121
+#: includes/admin/pages/tools/tabs/map-icons.php:249
 msgid ""
 "Select the map icons that you wish to upload then click the \"Upload Icons\" "
 "button."
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/map-icons.php:126
+#: includes/admin/pages/tools/tabs/map-icons.php:254
 msgid "Upload Icons"
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/map-icons.php:153
-msgid "BP Members Locator"
-msgstr ""
-
-#: includes/admin/pages/tools/tabs/map-icons.php:154
-msgid "BP Groups Locator"
-msgstr ""
-
-#: includes/admin/pages/tools/tabs/map-icons.php:160
+#: includes/admin/pages/tools/tabs/map-icons.php:284
 msgid ""
 "Use this page to upload custom map icons that will be used instead of the "
 "core map icons provided with the plugin."
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/map-icons.php:183
+#: includes/admin/pages/tools/tabs/map-icons.php:302
 msgid "You need to check at least one map icon that you would like to delete."
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/map-icons.php:239
-msgid "You didn't select any files to upload."
+#: includes/admin/pages/tools/tabs/map-icons.php:326
+msgid "You are not allowed to manage map icons."
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/map-icons.php:244
-msgid "Something went wrong. Try again or contact support."
+#: includes/admin/pages/tools/tabs/map-icons.php:340
+msgid "The map icon request could not be verified."
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/map-icons.php:364
-msgid "You must check at least one map icon that you would like to delete."
+#: includes/admin/pages/tools/tabs/map-icons.php:347
+msgid "The selected locator or its map icon folder is unavailable."
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/reset-gmw.php:42
+#: includes/admin/pages/tools/tabs/map-icons.php:469
+msgid "Select valid map icon images allowed by this site."
+msgstr ""
+
+#: includes/admin/pages/tools/tabs/map-icons.php:522
+msgid "Select at least one map icon to delete."
+msgstr ""
+
+#: includes/admin/pages/tools/tabs/map-icons.php:531
+msgid "The map icon selection is invalid. Refresh the page and try again."
+msgstr ""
+
+#: includes/admin/pages/tools/tabs/map-icons.php:569
+msgid ""
+"Some map icons could not be updated. Refresh the page to check which changes "
+"were applied."
+msgstr ""
+
+#: includes/admin/pages/tools/tabs/reset-gmw.php:79
 msgid ""
 "Use this form to remove some or all of the data that was generated by GEO my "
 "WP plugin."
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/reset-gmw.php:46
+#: includes/admin/pages/tools/tabs/reset-gmw.php:83
 msgid "Proceed With Caution!"
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/reset-gmw.php:51
+#: includes/admin/pages/tools/tabs/reset-gmw.php:88
 msgid ""
 "The actions on this form cannot be undone! Once you remove any of the data "
 "below you will not be able to restore it unless you have a backup. You "
 "should consider backing up your site before proceeding."
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/reset-gmw.php:59
+#: includes/admin/pages/tools/tabs/reset-gmw.php:97
 msgid "Check this checkbox to completely remove GEO my WP and all of its data:"
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/reset-gmw.php:69
+#: includes/admin/pages/tools/tabs/reset-gmw.php:107
 msgid "Completely uninstall and deactivate GEO my WP"
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/reset-gmw.php:72
-msgid ""
-"Or check the checkboxes of the individual items that you would like to "
-"remove then click the \"Remove Data\" button:"
+#: includes/admin/pages/tools/tabs/reset-gmw.php:111
+msgid "Select the items to remove, then click \"Remove Data\"."
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/reset-gmw.php:75
+#: includes/admin/pages/tools/tabs/reset-gmw.php:114
 msgid "GEO my WP's settings"
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/reset-gmw.php:81
+#: includes/admin/pages/tools/tabs/reset-gmw.php:120
 msgid "License keys data"
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/reset-gmw.php:102
+#: includes/admin/pages/tools/tabs/reset-gmw.php:141
 msgid "Existing forms and forms database table"
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/reset-gmw.php:122
+#: includes/admin/pages/tools/tabs/reset-gmw.php:160
 #, php-format
 msgid "GEO my WP's locations database table ( %sgmw_locations )"
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/reset-gmw.php:141
+#: includes/admin/pages/tools/tabs/reset-gmw.php:178
 #, php-format
 msgid "GEO my WP's locations meta database table ( %sgmw_locationmeta )"
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/reset-gmw.php:151
+#: includes/admin/pages/tools/tabs/reset-gmw.php:188
 msgid "Remove Data"
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/reset-gmw.php:157
+#: includes/admin/pages/tools/tabs/reset-gmw.php:194
 msgid "Check at least one item that you would like to remove."
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/reset-gmw.php:160
+#: includes/admin/pages/tools/tabs/reset-gmw.php:197
 msgid ""
 "You are about to permanently remove some or all of GEO my WP data. This "
 "action cannot be undone! Would you like to proceed?"
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/reset-gmw.php:185
+#: includes/admin/pages/tools/tabs/reset-gmw.php:222
 msgid "GEO my WP data cleared."
 msgstr ""
 
-#: includes/admin/pages/tools/tabs/reset-gmw.php:201
+#: includes/admin/pages/tools/tabs/reset-gmw.php:238
+msgid "You are not allowed to remove GEO my WP data."
+msgstr ""
+
+#: includes/admin/pages/tools/tabs/reset-gmw.php:250
+msgid "The reset request could not be verified."
+msgstr ""
+
+#: includes/admin/pages/tools/tabs/reset-gmw.php:254
 msgid ""
 "You must check at least one checkbox of an item that you'd like to clear."
+msgstr ""
+
+#: includes/admin/pages/tools/tabs/reset-gmw.php:270
+msgid "Invalid reset selection."
+msgstr ""
+
+#: includes/admin/pages/tools/tabs/reset-gmw.php:276
+msgid "You are not allowed to remove shared location tables."
+msgstr ""
+
+#: includes/admin/pages/tools/tabs/reset-gmw.php:280
+msgid "You are not allowed to deactivate GEO my WP."
 msgstr ""
 
 #: includes/admin/updater/class-gmw-license.php:195
@@ -3933,74 +3963,74 @@ msgstr ""
 msgid "Dectivate license"
 msgstr ""
 
-#: includes/admin/updater/class-gmw-license.php:462
+#: includes/admin/updater/class-gmw-license.php:463
 msgid "Deactivate license"
 msgstr ""
 
-#: includes/admin/updater/class-gmw-license.php:463
+#: includes/admin/updater/class-gmw-license.php:464
 msgid "Deactivating license"
 msgstr ""
 
-#: includes/admin/updater/class-gmw-license.php:464
+#: includes/admin/updater/class-gmw-license.php:465
 msgid "License deactivated"
 msgstr ""
 
-#: includes/admin/updater/class-gmw-license.php:469
+#: includes/admin/updater/class-gmw-license.php:470
 msgid "Valid untill"
 msgstr ""
 
-#: includes/admin/updater/class-gmw-license.php:481
+#: includes/admin/updater/class-gmw-license.php:482
 msgid "Activate license"
 msgstr ""
 
-#: includes/admin/updater/class-gmw-license.php:482
+#: includes/admin/updater/class-gmw-license.php:483
 msgid "Activating license"
 msgstr ""
 
-#: includes/admin/updater/class-gmw-license.php:483
+#: includes/admin/updater/class-gmw-license.php:484
 msgid "License activated"
 msgstr ""
 
-#: includes/admin/updater/class-gmw-license.php:505
+#: includes/admin/updater/class-gmw-license.php:506
 #, php-format
 msgid "License expired on %s."
 msgstr ""
 
-#: includes/admin/updater/class-gmw-license.php:509
+#: includes/admin/updater/class-gmw-license.php:510
 msgid "License expired."
 msgstr ""
 
-#: includes/admin/updater/class-gmw-license.php:512
+#: includes/admin/updater/class-gmw-license.php:513
 #, php-format
 msgid ""
 " <a href=\"%s\" target=\"_blank\">Renew your license key now</a> to receive "
 "support and updates."
 msgstr ""
 
-#: includes/admin/updater/class-gmw-license.php:522
+#: includes/admin/updater/class-gmw-license.php:523
 msgid "Enter your license key then activated it"
 msgstr ""
 
-#: includes/admin/updater/class-gmw-license.php:967
 #: includes/admin/updater/class-gmw-license.php:968
 #: includes/admin/updater/class-gmw-license.php:969
+#: includes/admin/updater/class-gmw-license.php:970
 msgid "Activate your license key to start using the extension."
 msgstr ""
 
-#: includes/admin/updater/class-gmw-license.php:970
-#: includes/admin/updater/class-gmw-license.php:972
+#: includes/admin/updater/class-gmw-license.php:971
+#: includes/admin/updater/class-gmw-license.php:973
 msgid "License activated. Thank you for your support!"
 msgstr ""
 
-#: includes/admin/updater/class-gmw-license.php:971
+#: includes/admin/updater/class-gmw-license.php:972
 msgid "License deactivated."
 msgstr ""
 
-#: includes/admin/updater/class-gmw-license.php:973
+#: includes/admin/updater/class-gmw-license.php:974
 msgid "No license key entered."
 msgstr ""
 
-#: includes/admin/updater/class-gmw-license.php:974
+#: includes/admin/updater/class-gmw-license.php:975
 #, php-format
 msgid ""
 "License key expired. You can still use the extension, but you should <a "
@@ -4008,67 +4038,67 @@ msgid ""
 "support."
 msgstr ""
 
-#: includes/admin/updater/class-gmw-license.php:975
+#: includes/admin/updater/class-gmw-license.php:976
 #, php-format
 msgid ""
 "license disabled. Contact <a href=\"%s\" target=\"_blank\">support</a> for "
 "more information."
 msgstr ""
 
-#: includes/admin/updater/class-gmw-license.php:976
+#: includes/admin/updater/class-gmw-license.php:977
 #, php-format
 msgid ""
 "Something is wrong with the license key you entered. <a href=\"%s\" "
 "target=\"_blank\">Verify your license key</a>."
 msgstr ""
 
-#: includes/admin/updater/class-gmw-license.php:977
+#: includes/admin/updater/class-gmw-license.php:978
 #, php-format
 msgid ""
 "License disabled by the provider. <a href=\"%s\" target=\"_blank\">Contact "
 "support</a> for assistance."
 msgstr ""
 
-#: includes/admin/updater/class-gmw-license.php:978
 #: includes/admin/updater/class-gmw-license.php:979
+#: includes/admin/updater/class-gmw-license.php:980
 msgid "Your license is not active for this domain."
 msgstr ""
 
-#: includes/admin/updater/class-gmw-license.php:980
+#: includes/admin/updater/class-gmw-license.php:981
 msgid "The license key you entered does not belong to this extension."
 msgstr ""
 
-#: includes/admin/updater/class-gmw-license.php:981
+#: includes/admin/updater/class-gmw-license.php:982
 msgid ""
 "An error occurred while trying to activate your license. ERROR "
 "item_name_mismatch"
 msgstr ""
 
-#: includes/admin/updater/class-gmw-license.php:982
+#: includes/admin/updater/class-gmw-license.php:983
 #, php-format
 msgid ""
 "License key has reached its activation limit. <a %s>Manage licenses</a>."
 msgstr ""
 
-#: includes/admin/updater/class-gmw-license.php:984
+#: includes/admin/updater/class-gmw-license.php:985
 #, php-format
 msgid "Lost or forgot your license key? <a %s >Retrieve it here.</a>"
 msgstr ""
 
-#: includes/admin/updater/class-gmw-license.php:985
+#: includes/admin/updater/class-gmw-license.php:986
 #, php-format
 msgid ""
 "Your license for %s plugin could not be activated. See error message below."
 msgstr ""
 
-#: includes/admin/updater/class-gmw-license.php:986
+#: includes/admin/updater/class-gmw-license.php:987
 #, php-format
 msgid ""
 "An error occurred. Try again or contact <a href=\"%s\" "
 "target=\"_blank\">support</a>."
 msgstr ""
 
-#: includes/admin/updater/class-gmw-license.php:987
+#: includes/admin/updater/class-gmw-license.php:988
 #, php-format
 msgid ""
 "Connection to remote server failed. Try again or contact <a href=\"%s\" "
@@ -4095,7 +4125,7 @@ msgid "You do not have permission to install plugin updates"
 msgstr ""
 
 #. translators: %1$s extension's name
-#: includes/class-gmw-addon.php:972
+#: includes/class-gmw-addon.php:1010
 #, php-format
 msgid ""
 "GEO my WP %1$s extension is disabled. <a href=\"%2$s\">Activate your license "
@@ -4103,44 +4133,36 @@ msgid ""
 "extension</a> to remove this notice."
 msgstr ""
 
-#: includes/class-gmw-addon.php:978
+#: includes/class-gmw-addon.php:1016
 msgid "Extension is disabled. Activate your license key."
 msgstr ""
 
 #. translators: %1$s: extension's name, %2$s: error message.
-#: includes/class-gmw-addon.php:986
+#: includes/class-gmw-addon.php:1024
 #, php-format
 msgid "GEO my WP %1$s extension is disabled. %2$s "
 msgstr ""
 
-#: includes/class-gmw-addon.php:991
+#: includes/class-gmw-addon.php:1029
 msgid "Extension is disabled. Verify your license key."
 msgstr ""
 
 #. translators: %1$s: link to extensions' page.
-#: includes/class-gmw-addon.php:996 includes/class-gmw-addon.php:1002
+#: includes/class-gmw-addon.php:1034 includes/class-gmw-addon.php:1040
 #, php-format
 msgid " <a href=\"%1$s\">Manage license keys</a>."
 msgstr ""
 
 #. translators: %1$s extension's name, %2$s extension version, %3$s GEO my WP version.
-#: includes/class-gmw-addon.php:1058
+#: includes/class-gmw-addon.php:1096
 #, php-format
 msgid "Requires GEO my WP plugin version %1$s or higher."
 msgstr ""
 
 #. translators: %1$s extension's name, %2$s extension required version.
-#: includes/class-gmw-addon.php:1083
+#: includes/class-gmw-addon.php:1121
 #, php-format
 msgid "Requires an update to version %1$s."
-msgstr ""
-
-#. translators: %1$s extension's name, %2$s requirements.
-#: includes/class-gmw-addon.php:1221
-#, php-format
-msgid ""
-"%1$s extension requires additional %2$s. Contact support form more "
-"information."
 msgstr ""
 
 #: includes/class-gmw-cron.php:47
@@ -4196,25 +4218,25 @@ msgstr ""
 msgid "Your Location"
 msgstr ""
 
-#: includes/class-gmw-forms-helper.php:87
+#: includes/class-gmw-forms-helper.php:138
 #: includes/template-functions/gmw-search-form-template-functions.php:980
 msgid "Filter"
 msgstr ""
 
-#: includes/class-gmw-forms-helper.php:88
+#: includes/class-gmw-forms-helper.php:139
 msgid "More Filters"
 msgstr ""
 
-#: includes/class-gmw-forms-helper.php:101
+#: includes/class-gmw-forms-helper.php:152
 msgid "Get my current location"
 msgstr ""
 
-#: includes/class-gmw-forms-helper.php:118
+#: includes/class-gmw-forms-helper.php:169
 msgid "Submit"
 msgstr ""
 
 #. translators: %s: GMW form ID.
-#: includes/class-gmw-forms-helper.php:1123
+#: includes/class-gmw-forms-helper.php:1174
 #, php-format
 msgid "GEO my WP Form with ID %s does not exist."
 msgstr ""
@@ -4463,7 +4485,7 @@ msgstr ""
 
 #: includes/class-gmw-maps-api.php:736
 #: plugins/bp-profile-search-geolocation/includes/admin/class-gmw-bp-profile-search-geolocation-admin.php:104
-#: plugins/bp-profile-search-geolocation/includes/class-gmw-bp-profile-search-geolocation.php:230
+#: plugins/bp-profile-search-geolocation/includes/class-gmw-bp-profile-search-geolocation.php:239
 #: plugins/buddypress-directory-geolocation/includes/admin/class-gmw-buddypress-directory-geolocation-admin-settings.php:115
 #: plugins/buddypress-directory-geolocation/includes/class-gmw-buddypress-directory-geolocation.php:529
 #: plugins/single-location/includes/class-gmw-single-location-widget.php:129
@@ -4715,145 +4737,159 @@ msgstr ""
 msgid "Reset Button"
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:413
+#: includes/location-form/includes/class-gmw-location-form.php:407
 msgid "Comnfirming Location..."
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:414
+#: includes/location-form/includes/class-gmw-location-form.php:408
 msgid "Location confirmed"
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:415
+#: includes/location-form/includes/class-gmw-location-form.php:409
 #: plugins/posts-locator/includes/admin/class-gmw-posts-locator-screens.php:171
 #: plugins/single-location/includes/class-gmw-single-location-widget.php:206
 msgid "No location found"
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:416
+#: includes/location-form/includes/class-gmw-location-form.php:410
 msgid "Location changed"
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:417
+#: includes/location-form/includes/class-gmw-location-form.php:411
 msgid "Location updated!"
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:418
+#: includes/location-form/includes/class-gmw-location-form.php:412
 msgid "There was a problem saving your location. Please try again."
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:419
+#: includes/location-form/includes/class-gmw-location-form.php:413
 msgid "Location deleted!"
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:420
+#: includes/location-form/includes/class-gmw-location-form.php:414
 msgid "There was a problem deleting your location. Please try again."
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:421
+#: includes/location-form/includes/class-gmw-location-form.php:415
 msgid "Location found!"
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:422
+#: includes/location-form/includes/class-gmw-location-form.php:416
 msgid ""
 "We were unable to retrieve your location. Enter a valid address or "
 "coordinates."
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:423
+#: includes/location-form/includes/class-gmw-location-form.php:417
 msgid "No location entered."
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:424
+#: includes/location-form/includes/class-gmw-location-form.php:418
 msgid "You must enter a location to proceed."
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:425
+#: includes/location-form/includes/class-gmw-location-form.php:419
 msgid "You must confirm your location before it can be saved"
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:426
+#: includes/location-form/includes/class-gmw-location-form.php:420
 msgid "You have not confirmed your location. Would you like to proceed?"
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:428
+#: includes/location-form/includes/class-gmw-location-form.php:422
 msgid "Coordinates are missing or invalid."
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:523
+#: includes/location-form/includes/class-gmw-location-form.php:517
 msgid "Contact"
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:599
+#: includes/location-form/includes/class-gmw-location-form.php:593
 msgid "Find Your Location"
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:603
+#: includes/location-form/includes/class-gmw-location-form.php:597
 msgid "Location Name"
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:608
+#: includes/location-form/includes/class-gmw-location-form.php:602
 msgid "Location name"
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:621
+#: includes/location-form/includes/class-gmw-location-form.php:615
 msgid "Enter an address..."
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:622
+#: includes/location-form/includes/class-gmw-location-form.php:616
 msgid "Type an address to see suggested results."
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:635
+#: includes/location-form/includes/class-gmw-location-form.php:629
 msgid "Drag the marker to your position on the map.."
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:643
+#: includes/location-form/includes/class-gmw-location-form.php:637
 msgid "Enter Address"
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:660
+#: includes/location-form/includes/class-gmw-location-form.php:654
 msgid "Apt/Suit"
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:726
+#: includes/location-form/includes/class-gmw-location-form.php:720
 msgid "Enter Coordinates"
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:761
+#: includes/location-form/includes/class-gmw-location-form.php:755
 msgid "Save location"
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:774
+#: includes/location-form/includes/class-gmw-location-form.php:768
 msgid "Delete Location"
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:787
+#: includes/location-form/includes/class-gmw-location-form.php:781
 msgid "Confirm Location"
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:833
+#: includes/location-form/includes/class-gmw-location-form.php:827
 #: includes/template-functions/gmw-search-results-template-functions.php:128
 msgid "Contact Information"
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:837
+#: includes/location-form/includes/class-gmw-location-form.php:831
 msgid "Phone Number"
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:849
+#: includes/location-form/includes/class-gmw-location-form.php:843
 msgid "Fax Number"
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:861
+#: includes/location-form/includes/class-gmw-location-form.php:855
 msgid "Email Address"
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:988
+#: includes/location-form/includes/class-gmw-location-form.php:982
 msgid "Days"
 msgstr ""
 
-#: includes/location-form/includes/class-gmw-location-form.php:1000
+#: includes/location-form/includes/class-gmw-location-form.php:994
 msgid "Hours"
+msgstr ""
+
+#: includes/location-form/includes/class-gmw-location-form.php:1595
+msgid "Invalid location record."
+msgstr ""
+
+#: includes/location-form/includes/class-gmw-location-form.php:1599
+#: includes/location-form/includes/class-gmw-location-form.php:1603
+#: includes/location-form/includes/class-gmw-location-form.php:1610
+msgid "You do not have permission to edit this location."
+msgstr ""
+
+#: includes/location-form/includes/class-gmw-location-form.php:1741
+msgid "You do not have permission to delete this location."
 msgstr ""
 
 #: includes/location-form/templates/form-fields/address-field.php:16
@@ -5037,39 +5073,24 @@ msgstr ""
 msgid "You can only have one location field per form."
 msgstr ""
 
-#: plugins/bp-profile-search-geolocation/includes/class-gmw-bp-profile-search-geolocation.php:227
+#: plugins/bp-profile-search-geolocation/includes/class-gmw-bp-profile-search-geolocation.php:236
 msgid "is everywhere"
 msgstr ""
 
-#: plugins/bp-profile-search-geolocation/includes/class-gmw-bp-profile-search-geolocation.php:230
+#: plugins/bp-profile-search-geolocation/includes/class-gmw-bp-profile-search-geolocation.php:239
 msgid "km"
 msgstr ""
 
 #. translators: %1$s: distance, %2$s: units, %3$s: address
-#: plugins/bp-profile-search-geolocation/includes/class-gmw-bp-profile-search-geolocation.php:234
+#: plugins/bp-profile-search-geolocation/includes/class-gmw-bp-profile-search-geolocation.php:243
 #, php-format
 msgid "is within %1$s %2$s of %3$s"
 msgstr ""
 
 #. translators: %1$s: address
-#: plugins/bp-profile-search-geolocation/includes/class-gmw-bp-profile-search-geolocation.php:237
+#: plugins/bp-profile-search-geolocation/includes/class-gmw-bp-profile-search-geolocation.php:246
 #, php-format
 msgid "is nearby %1$s"
-msgstr ""
-
-#. translators: %s: admin notice.
-#: plugins/bp-profile-search-geolocation/loader.php:109
-msgid ""
-"BP Profile Search Geolocation extension requires the Members Locator core "
-"extension."
-msgstr ""
-
-#. translators: %s: admin notice.
-#: plugins/bp-profile-search-geolocation/loader.php:116
-#, php-format
-msgid ""
-"BP Profile Search Geolocation extension requires the BP Profile Search "
-"plguin. <a href=\"%s\" target=\"_blank\">Visit plugin page</a>"
 msgstr ""
 
 #: plugins/bp-profile-search-geolocation/templates/bps-fields/members/bps-form-base.php:101
@@ -5205,8 +5226,8 @@ msgstr ""
 #: plugins/current-location/includes/class-gmw-current-location-widget.php:75
 msgid ""
 "Enter the elements that you would like to display, and in the order that you "
-"want to display them, comma separated. The available elements are username,"
-"address,location_form and map."
+"want to display them, comma separated. The available elements are "
+"username,address,location_form and map."
 msgstr ""
 
 #: plugins/current-location/includes/class-gmw-current-location-widget.php:80
@@ -5435,11 +5456,11 @@ msgstr ""
 msgid "Update Location"
 msgstr ""
 
-#: plugins/members-locator/includes/class-gmw-members-locator-form.php:477
+#: plugins/members-locator/includes/class-gmw-members-locator-form.php:482
 msgid "Viewing {from_count} - {to_count} of {total_results} members"
 msgstr ""
 
-#: plugins/members-locator/includes/class-gmw-members-locator-form.php:478
+#: plugins/members-locator/includes/class-gmw-members-locator-form.php:483
 msgid " within {radius}{units} from {address}"
 msgstr ""
 
@@ -5480,12 +5501,12 @@ msgid "Age Range"
 msgstr ""
 
 #. translators: %s for age.
-#: plugins/members-locator/includes/gmw-members-locator-template-functions.php:797
+#: plugins/members-locator/includes/gmw-members-locator-template-functions.php:805
 #, php-format
 msgid " %s Years old"
 msgstr ""
 
-#: plugins/members-locator/includes/gmw-members-locator-template-functions.php:798
+#: plugins/members-locator/includes/gmw-members-locator-template-functions.php:806
 msgid "Age"
 msgstr ""
 
@@ -5517,12 +5538,7 @@ msgstr ""
 msgid "BP Members Global Map"
 msgstr ""
 
-#: plugins/members-locator/loader.php:217
-msgid ""
-"Members Locator add-on requires BuddyPress plugin version 2.8 or higher."
-msgstr ""
-
-#: plugins/members-locator/loader.php:258
+#: plugins/members-locator/loader.php:259
 msgid "Buddypress Member"
 msgstr ""
 

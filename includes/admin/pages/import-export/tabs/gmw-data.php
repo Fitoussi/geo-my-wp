@@ -214,55 +214,174 @@ add_action( 'gmw_export_data', 'gmw_export_data' );
  *
  * @return void
  */
-function gmw_import_data() {
+  function gmw_import_data() {
 
-	// make sure at least one checkbox is checked and that file name exists.
-	if ( empty( $_POST['import_item'] ) || empty( $_FILES['import_file']['tmp_name'] ) ) {
-		wp_die( esc_html__( 'You must check at least on checkbox of an item that you would like to import', 'geo-my-wp' ) );
+	if (
+		! current_user_can( 'manage_options' )
+		|| empty( $_POST['gmw_import_data_nonce'] )
+		|| ! is_string( $_POST['gmw_import_data_nonce'] )
+		|| ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['gmw_import_data_nonce'] ) ), 'gmw_import_data_nonce' )
+	) {
+		wp_die( esc_html__( 'You do not have permission to import data.', 'geo-my-wp' ), '', [ 'response' => 403 ] );
 	}
 
-	// look for nonce.
-	if ( empty( $_POST['gmw_import_data_nonce'] ) ) {
-		wp_die( esc_html__( 'Cheatin\' eh?!', 'geo-my-wp' ) );
-	}
+	$items   = isset( $_POST['import_item'] ) ? wp_unslash( $_POST['import_item'] ) : []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Strictly checked against supported items below.
+	$file    = $_FILES['import_file'] ?? []; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Verify the original PHP upload before reading.
+	$options = gmw_get_data_import_options( $items, $file );
+	$changed = false;
+	$failed  = empty( $options );
 
-	// varify nonce.
-	if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['gmw_import_data_nonce'] ) ), 'gmw_import_data_nonce' ) ) {
-		wp_die( esc_html__( 'Cheatin\' eh?!', 'geo-my-wp' ) );
-	}
+	foreach ( $options as $name => $value ) {
+		$current = get_option( $name );
 
-	// get file.
-	$import_file = sanitize_text_field( wp_unslash( $_FILES['import_file']['tmp_name'] ) );
-
-	// abort if not file uploaded.
-	if ( empty( $import_file ) ) {
-		wp_die( esc_html__( 'Please upload a file to import', 'geo-my-wp' ) );
-	}
-
-	// Retrieve the data from the file and convert the json object to an array.
-	// phpcs:disable
-	$import_data = gmw_object_to_array( json_decode( file_get_contents( $import_file ) ) );
-	// phpcs:enable
-
-	// import settings.
-	if ( in_array( 'settings', $_POST['import_item'], true ) && isset( $import_data['options'] ) ) { // WPCS: CSRF ok, sanitization ok.
-		update_option( 'gmw_options', $import_data['options'] );
-	}
-
-	// import licenses.
-	if ( in_array( 'licenses', $_POST['import_item'], true ) ) { // WPCS: CSRF ok, sanitization ok.
-
-		if ( isset( $import_data['license_keys'] ) ) {
-			update_option( 'gmw_license_keys', $import_data['license_keys'] );
+		// WordPress can return a stored false value as an empty string.
+		if ( $current === $value || ( false === $value && '' === $current ) ) {
+			continue;
 		}
 
-		if ( isset( $import_data['statuses'] ) ) {
-			update_option( 'gmw_premium_plugin_status', $import_data['statuses'] );
+		update_option( $name, $value );
+
+		if ( get_option( $name ) === $value ) {
+			$changed = true;
+		} else {
+			$failed = true;
 		}
 	}
 
-	wp_safe_redirect( admin_url( 'admin.php?page=gmw-import-export&tab=data&gmw_notice=data_imported&gmw_notice_status=updated' ) );
-		exit;
+	if ( $failed && $changed ) {
+		$notice = 'data_import_partial';
+		$status = 'warning';
+	} elseif ( $failed ) {
+		$notice = 'data_import_failed';
+		$status = 'error';
+	} elseif ( ! $changed ) {
+		$notice = 'data_unchanged';
+		$status = 'info';
+	} else {
+		$notice = 'data_imported';
+		$status = 'updated';
+	}
 
+	wp_safe_redirect( admin_url( "admin.php?page=gmw-import-export&tab=data&gmw_notice={$notice}&gmw_notice_status={$status}" ) );
+	exit;
 }
 add_action( 'gmw_import_data', 'gmw_import_data' );
+
+/**
+ * Validate the whole selection before returning any option replacements.
+ *
+ * @param mixed $items Requested categories.
+ * @param mixed $file  PHP upload information.
+ *
+ * @return array Option values keyed by name, or an empty array on failure.
+ */
+function gmw_get_data_import_options( $items, $file ) {
+
+	if ( ! is_array( $items ) || ! $items || ! is_array( $file ) ) {
+		return [];
+	}
+
+	$path = $file['tmp_name'] ?? '';
+	$name = $file['name'] ?? '';
+
+	if (
+		UPLOAD_ERR_OK !== ( $file['error'] ?? null )
+		|| ! is_string( $name )
+		|| 'json' !== strtolower( pathinfo( $name, PATHINFO_EXTENSION ) )
+		|| ! is_string( $path )
+		|| ! is_uploaded_file( $path )
+	) {
+		return [];
+	}
+
+	$size = filesize( $path );
+
+	if ( ! $size || $size > min( 5 * MB_IN_BYTES, wp_max_upload_size() ) ) {
+		return [];
+	}
+
+	$json = file_get_contents( $path, false, null, 0, $size ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Bounded local upload.
+
+	if ( false === $json || strlen( $json ) !== $size ) {
+		return [];
+	}
+
+	$data = json_decode( $json, true );
+
+	if ( JSON_ERROR_NONE !== json_last_error() || ! is_array( $data ) ) {
+		return [];
+	}
+
+	$options = [];
+
+	foreach ( $items as $item ) {
+
+		if ( 'settings' !== $item && 'licenses' !== $item ) {
+			return [];
+		}
+	}
+
+	if ( in_array( 'settings', $items, true ) ) {
+		$settings    = $data['options'] ?? null;
+		$core_groups = [
+			'general_settings',
+			'api_providers',
+			'styles',
+		];
+
+		if ( ! is_array( $settings ) || ! $settings ) {
+			return [];
+		}
+
+		// Validate the core groups without imposing a schema on extension values.
+		foreach ( $settings as $group => $value ) {
+
+			if ( ! is_string( $group ) || '' === $group || ( in_array( $group, $core_groups, true ) && ! is_array( $value ) ) ) {
+				return [];
+			}
+		}
+
+		$options['gmw_options'] = $settings;
+	}
+
+	if ( in_array( 'licenses', $items, true ) ) {
+		$license_options = [
+			'license_keys' => 'gmw_license_keys',
+			'statuses'     => 'gmw_premium_plugin_status',
+		];
+		$licenses        = array_intersect_key( $data, $license_options );
+
+		// Older exports can contain just one of the two license entries.
+		if ( ! $licenses ) {
+			return [];
+		}
+
+		foreach ( $licenses as $key => $value ) {
+
+			// Unset legacy license options may be false or an empty string.
+			if ( ! is_array( $value ) && false !== $value && '' !== $value ) {
+				return [];
+			}
+
+			$options[ $license_options[ $key ] ] = $value;
+		}
+	}
+
+	return $options;
+}
+
+/**
+ * Add General Data outcomes without changing the shared CSV notices.
+ *
+ * @param array $messages Admin notice messages.
+ *
+ * @return array
+ */
+function gmw_data_import_notices( $messages ) {
+
+	$messages['data_unchanged']      = __( 'The selected items already match this backup. No changes were needed.', 'geo-my-wp' );
+	$messages['data_import_partial'] = __( 'Some changes were saved, but others failed. Review the saved settings and license information before trying again.', 'geo-my-wp' );
+
+	return $messages;
+}
+add_filter( 'gmw_admin_notices_messages', 'gmw_data_import_notices' );

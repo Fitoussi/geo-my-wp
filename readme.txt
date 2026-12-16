@@ -3,7 +3,7 @@ Contributors: ninjew
 Donate link: https://www.paypal.me/fitoussi
 Tags: Locations Directory, Store Locator, Proximity Search forms, Posts location, Members location.
 Requires at least: 5.6
-Tested up to: 7.1
+Tested up to: 7.2
 BuddyPress: 11.3.1
 Stable tag: 4.5.5.8
 Requires PHP: 7.4
@@ -71,6 +71,15 @@ Why limit yourself to a specific theme? Being a shortcode based plugin, GEO my W
 = Developer Friendly =
 Yes, GEO my WP is already a powerful plugin out of the box. However, together with its many action hooks and filters, the options are limitless.
 
+== External services ==
+
+The providers you select in Maps & Geocoders receive requests when a map loads, someone looks up an address or the site converts coordinates to an address. Browser requests also disclose the visitor's IP address to the provider.
+
+* Google Maps Platform provides maps, geocoding and Places suggestions. With address suggestions enabled, Google receives text as the visitor types. Address lookups may include coordinates. [Terms](https://cloud.google.com/maps-platform/terms) and [privacy policy](https://policies.google.com/privacy).
+* LocationIQ receives map tile requests, addresses or coordinates when you use its maps or geocoding service. [Terms](https://www.locationiq.com/tos) and [privacy policy](https://locationiq.com/privacy).
+* OpenStreetMap provides map tiles. Its public Nominatim service receives addresses or coordinates for geocoding and may receive the configured contact email for server requests. [Tile usage policy](https://operations.osmfoundation.org/policies/tiles/), [Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/) and [privacy policy](https://osmfoundation.org/wiki/Privacy_Policy).
+* GEO my WP retrieves the extension catalog and icons from geomywp.com. License and update requests for premium extensions can include the site URL, product details and license key. [Terms](https://geomywp.com/terms-and-conditions/) and [privacy policy](https://geomywp.com/privacy-policy/).
+
 == Installation ==
 
 = Automatic Plugin Installation. To add a WordPress Plugin using the built-in plugin installer: =
@@ -128,8 +137,14 @@ Please report security bugs found in the source code of the GEO my WordPress plu
 = 4.5.5.8 =
 
 **Security**
+* Restricted which actions can run through frontend and admin requests. Added permission and request checks for forms and administrative tools. Thanks to 217game for reporting the access control issue through Patchstack.
+* Limited the information shared in System Info reports and kept the Google server key and Nominatim contact email out of browser settings.
+* Earlier versions may have exposed API keys in System Info reports. After updating, rotate your server-side Google Maps API key and any other provider API keys saved in GEO my WP.
 * Hardened location-form template selection. Thanks to Pham Cong Lap (Clapboiz) of HPT VN for reporting through Patchstack.
 * Sanitized address and location-field shortcode HTML output while preserving supported formatting. Thanks to KAIS0ps for reporting through Patchstack.
+
+**Privacy**
+* Disabled usage tracking and removed the opt-in prompt.
 
 **Appearance**
 * Updated the GEO my WP logo in admin headers and the symbol in the WordPress menu.
@@ -137,8 +152,13 @@ Please report security bugs found in the source code of the GEO my WordPress plu
 **Address autocomplete**
 * Added Google Places API (New) support for search fields and location forms. New installations use it by default. Existing sites keep the original Google autocomplete widget and its styling when they update.
 * To switch an existing site, enable Places API (New) in your Google Cloud project and allow it in your browser key restrictions. Then uncheck “Use Legacy Places API” in GEO my WP settings.
+* Prevented searches and saves from using an incomplete address while Google retrieves a selected place. If you click too soon, wait for the address to finish loading and try again.
+* Prevented repeated selections from requesting the same place twice while it loads. Older responses no longer overwrite a newer choice.
 
 **Fixes**
+* Corrected the parent and status columns in location CSV exports. Export a new file if you need those values from an earlier export.
+* Fixed incorrect success messages for invalid or incomplete General Data imports.
+* Fixed a PHP warning when applying predefined taxonomy filters to multiple post types.
 * Corrected location cache invalidation when deleting and recreating a location.
 * Updated LocationIQ forward and reverse geocoding to supported endpoints.
 * Removed unused Select2 loading from location forms to prevent conflicts with other post-editor fields, and corrected the bundled Select2 asset version.
@@ -505,7 +525,7 @@ Please report security bugs found in the source code of the GEO my WordPress plu
 == Upgrade Notice ==
 
 = 4.5.5.8 =
-Security update for location-form templates and address/location-field shortcode output. Update as soon as possible.
+Security update for frontend and admin actions, diagnostic reports, location form templates and shortcode output. Update as soon as possible. After updating, rotate your server-side Google Maps API key and any other provider API keys saved in GEO my WP.
 
 = 4.5.5.7 =
 Security update for info-window access, display settings and usage tracking. Requires PHP 7.4 or newer. Update as soon as possible.

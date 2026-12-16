@@ -477,27 +477,115 @@ function gmw_get_user_current_address() {
 }
 
 /**
- * Processes all GMW actions sent via POST and GET by looking for the 'gmw_action'
- * request and running do_action() to call the function
+ * Dispatch a single verified GEO my WP admin request.
+ *
+ * AJAX requests use their dedicated WordPress handlers. Each entry below
+ * specifies a fixed hook and the nonce field used by the corresponding UI.
  *
  * @since 2.5
+ * @since 4.5.5.8 Restrict dispatch to known admin actions by request method.
+ *
  * @return void
  */
 function gmw_process_actions() {
 
-	if ( isset( $_POST['gmw_action'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing, CSRF ok.
-		do_action( 'gmw_' . sanitize_text_field( wp_unslash( $_POST['gmw_action'] ) ), $_POST ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, CSRF ok.
+	if ( ! IS_ADMIN || wp_doing_ajax() || ! isset( $_SERVER['REQUEST_METHOD'] ) ) {
+		return;
 	}
 
-	if ( isset( $_GET['gmw_action'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended, CSRF ok.
-		do_action( 'gmw_' . sanitize_text_field( wp_unslash( $_GET['gmw_action'] ) ), $_GET ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended, CSRF ok.
+	// Keep the original request for existing callbacks. Verify its action and nonce before dispatch.
+	if ( 'POST' === $_SERVER['REQUEST_METHOD'] ) {
+		$request = $_POST; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- The nonce field depends on the selected action.
+	} elseif ( 'GET' === $_SERVER['REQUEST_METHOD'] ) {
+		$request = $_GET; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- The nonce field depends on the selected action.
+	} else {
+		return;
 	}
+
+	if ( ! isset( $request['gmw_action'] ) || ! is_string( $request['gmw_action'] ) || ! is_user_logged_in() || ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+
+	$action = $request['gmw_action'];
+
+	if ( 'POST' === $_SERVER['REQUEST_METHOD'] ) {
+		$routes = [
+			'update_admin_form'               => [ 'gmw_update_admin_form', 'gmw_edit_form_nonce' ],
+			'activate_access_pass_license'    => [ 'gmw_activate_access_pass_license', 'gmw_activate_access_pass_license_nonce' ],
+			'clear_extensions_cache'          => [ 'gmw_clear_extensions_cache', 'gmw_clear_extensions_cache_nonce' ],
+			'export_data'                     => [ 'gmw_export_data', 'gmw_export_data_nonce' ],
+			'import_data'                     => [ 'gmw_import_data', 'gmw_import_data_nonce' ],
+			'export_forms'                    => [ 'gmw_export_forms', 'gmw_export_forms_nonce' ],
+			'import_forms'                    => [ 'gmw_import_forms', 'gmw_import_forms_nonce' ],
+			'export_location_tables_to_csv'   => [ 'gmw_export_location_tables_to_csv', 'gmw_export_location_tables_nonce' ],
+			'import_location_tables_from_csv' => [ 'gmw_import_location_tables_from_csv', 'gmw_import_location_tables_from_csv_nonce' ],
+			'google_server_key_test'          => [ 'gmw_google_server_key_test', 'gmw_google_server_key_test_nonce' ],
+			'update_cache_status'             => [ 'gmw_update_cache_status', 'gmw_update_cache_status_nonce' ],
+			'clear_cache'                     => [ 'gmw_clear_cache', 'gmw_clear_cache_nonce' ],
+			'map_icons_upload'                => [ 'gmw_map_icons_upload', 'gmw_map_icons_upload_nonce' ],
+			'map_icons_delete'                => [ 'gmw_map_icons_delete', 'gmw_map_icons_delete_nonce' ],
+			'reset_data'                      => [ 'gmw_reset_data', 'gmw_reset_data_nonce' ],
+			'download_system_info'            => [ 'gmw_download_system_info', 'gmw_download_system_info_nonce' ],
+		];
+	} else {
+		$routes = [
+			'create_new_form'      => [ 'gmw_create_new_form', 'nonce' ],
+			'duplicate_form'       => [ 'gmw_duplicate_form', 'nonce' ],
+			'delete_form'          => [ 'gmw_delete_form', 'nonce' ],
+			'activate_extension'   => [ 'gmw_activate_extension', '_wpnonce' ],
+			'deactivate_extension' => [ 'gmw_deactivate_extension', '_wpnonce' ],
+		];
+	}
+
+	if ( ! isset( $routes[ $action ] ) ) {
+		return;
+	}
+
+	[ $hook, $nonce_field ] = $routes[ $action ];
+	$nonce_action           = 'POST' === $_SERVER['REQUEST_METHOD'] ? $nonce_field : $hook;
+
+	if ( 'activate_extension' === $action || 'deactivate_extension' === $action ) {
+
+		if ( ! current_user_can( 'activate_plugins' ) || empty( $request['slug'] ) || ! is_string( $request['slug'] ) ) {
+			return;
+		}
+
+		$nonce_action = 'gmw_' . sanitize_text_field( wp_unslash( $request['slug'] ) ) . '_extension_nonce';
+	}
+
+	if ( ! isset( $request[ $nonce_field ] ) || ! is_string( $request[ $nonce_field ] ) || ! wp_verify_nonce( $request[ $nonce_field ], $nonce_action ) ) {
+		return;
+	}
+
+	do_action( $hook, $request );
+}
+
+/**
+ * Route front-end location submissions to their existing handlers.
+ *
+ * @since 4.5.5.8
+ *
+ * @return void
+ */
+function gmw_process_frontend_actions() {
+
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- Each location handler verifies its own nonce before processing the submission.
+	if ( ! isset( $_SERVER['REQUEST_METHOD'], $_POST['gmw_action'] ) || 'POST' !== $_SERVER['REQUEST_METHOD'] ) {
+		return;
+	}
+
+	if ( 'current_location_submit' === $_POST['gmw_action'] ) {
+		do_action( 'gmw_current_location_submit', $_POST );
+	} elseif ( 'update_lf_location' === $_POST['gmw_action'] ) {
+		do_action( 'gmw_update_lf_location', $_POST );
+	}
+	// phpcs:enable WordPress.Security.NonceVerification.Missing
 }
 
 if ( IS_ADMIN ) {
 	add_action( 'admin_init', 'gmw_process_actions' );
 } else {
-	add_action( 'init', 'gmw_process_actions' );
+	add_action( 'init', 'gmw_process_frontend_actions' );
 }
 
 /**

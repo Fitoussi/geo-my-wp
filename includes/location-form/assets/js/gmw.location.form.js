@@ -611,6 +611,10 @@ var GMW_Location_Form = {
 		// on form submission.
 		jQuery( this_form.vars.form_element ).on( 'submit', function( event ) {
 
+			if ( GMW.has_pending_address( jQuery( this ) ) ) {
+				return false;
+			}
+
 			// Allow to force form submission without preventing the initial submission action.
 			// Preventing the submission can cause for conflicts with some forms and other plugins.
 			// Some conflicts are known in the Edit Post page of the admin.
@@ -758,30 +762,34 @@ var GMW_Location_Form = {
 		    }
 		});
 
-		// update address if user click enter in the address field and autocomplete
-		// is not showing suggested results. That is a workaround to allow user
-		// to geocode custom address which is not from the suggested results
+		// Confirm a typed address on Enter unless autocomplete is handling the selection.
 		if ( jQuery( '#' + this_form.location_fields.address.id ).length ) {
 
-			jQuery( '#' + this_form.location_fields.address.id ).on( 'keydown', function(e) {
+			jQuery( '#' + this_form.location_fields.address.id ).on( 'keydown', function( e ) {
 
-				if ( e.which != 13 ) {
+				if ( 13 !== e.which ) {
 					return;
 				}
 
-				var canConfirm = ! jQuery( this ).hasClass( 'gmw-lf-address-autocomplete' ) || (
-					'0' === gmwVars.googleLegacyPlaces
-						? ! GMWAutocomplete.isSelecting( this )
-						: 'none' === jQuery( '.pac-container' ).css( 'display' )
-				);
+				var canConfirm = true;
+
+				if ( jQuery( this ).hasClass( 'gmw-lf-address-autocomplete' ) ) {
+
+					if ( '0' !== gmwVars.googleLegacyPlaces ) {
+						canConfirm = 'none' === jQuery( '.pac-container' ).css( 'display' );
+					} else if ( 'undefined' !== typeof GMWAutocomplete && GMWAutocomplete && 'function' === typeof GMWAutocomplete.isSelecting ) {
+						canConfirm = ! GMWAutocomplete.isSelecting( this );
+					} else {
+						// Only non-Google providers can safely proceed without the Places adapter.
+						canConfirm = 'google_maps' !== gmwVars.mapsProvider && 'google_maps' !== gmwVars.geocodingProvider;
+					}
+				}
 
 				if ( canConfirm ) {
-
-		    		this_form.fields_changed_status = 1;
-
-		    		this_form.confirm_location();
-		    	}
-		    });
+					this_form.fields_changed_status = 1;
+					this_form.confirm_location();
+				}
+			} );
 		}
 
 		// submit button click
@@ -789,6 +797,10 @@ var GMW_Location_Form = {
 
 			// on submit click
 			jQuery( '#' + this_form.action_fields.submit_location.id ).on( 'click', function() {
+
+				if ( GMW.has_pending_address( jQuery( this ).closest( this_form.wrapper_element ) ) ) {
+					return false;
+				}
 
 				if ( this_form.vars.auto_confirm ) {
 
@@ -805,6 +817,10 @@ var GMW_Location_Form = {
 		if ( jQuery( '#' + this_form.action_fields.confirm_location.id ).length ) {
 
 			jQuery( '#' + this_form.action_fields.confirm_location.id ).on( 'click', function() {
+
+				if ( GMW.has_pending_address( jQuery( this ).closest( this_form.wrapper_element ) ) ) {
+					return false;
+				}
 
 				this_form.confirm_location();
 			});
@@ -1491,6 +1507,11 @@ var GMW_Location_Form = {
 	 * @return {[type]} [description]
 	 */
     save_location : function() {
+
+		// A new selection can start during the automatic confirmation delay.
+		if ( GMW.has_pending_address( jQuery( this_form.vars.form_element ) ) ) {
+			return false;
+		}
 
   	 	// hide status messages
   	 	jQuery( '#' + this_form.action_fields.message.id ).fadeOut( 'fast', function() {

@@ -38,9 +38,15 @@ class GMW_Locations_Table_Export extends GMW_Export {
 	 */
 	public function csv_cols() {
 
-		$cols = array();
+		$cols = [];
 
 		foreach ( GMW_Location::$format as $key => $value ) {
+
+			// Put parent before status to distinguish new files from legacy exports with swapped values.
+			if ( 'status' === $key && isset( GMW_Location::$format['parent'] ) ) {
+				$cols['parent'] = 'parent';
+			}
+
 			$cols[ $key ] = $key;
 		}
 

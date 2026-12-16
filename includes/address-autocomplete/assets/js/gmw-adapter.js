@@ -14,6 +14,16 @@ import { AddressAutocomplete } from './address-autocomplete.js';
 const bindings = new WeakMap();
 
 /**
+ * Check whether the user has chosen a place whose details are still loading.
+ *
+ * @param {HTMLInputElement} input Address input belonging to this action.
+ * @returns {boolean} Whether submission must wait for the selection.
+ */
+export function isGMWAutocompletePending(input) {
+	return Boolean(bindings.get(input)?.pendingSelection);
+}
+
+/**
  * Keep Location Form Enter from confirming while suggestions/details are active.
  *
  * @param {HTMLInputElement} input Current Location Form address input.
@@ -21,7 +31,7 @@ const bindings = new WeakMap();
  */
 export function isGMWAutocompleteSelecting(input) {
 	const instance = bindings.get(input);
-	return Boolean(instance && (instance.gmwPendingSelections > 0 || (
+	return Boolean(instance && (instance.pendingSelection || (
 		instance.container?.style.display !== 'none' && instance.container?.querySelector('li')
 	)));
 }
@@ -184,7 +194,6 @@ export class GMWAddressAutocomplete extends AddressAutocomplete {
 
 		this.gmwOptions = { ...options };
 		this.gmwPlace = {};
-		this.gmwPendingSelections = 0;
 		this.gmwSelectionHandler = event => {
 			if (this._destroyed || !input.isConnected) {
 				return;
@@ -216,7 +225,7 @@ export class GMWAddressAutocomplete extends AddressAutocomplete {
 			return;
 		}
 
-		if (this.gmwPendingSelections > 0 || this.container.querySelector('li.active')) {
+		if (this.pendingSelection || this.container.querySelector('li.active')) {
 			event.preventDefault();
 			return;
 		}
@@ -250,22 +259,6 @@ export class GMWAddressAutocomplete extends AddressAutocomplete {
 	}
 
 	/**
-	 * Retain a selection hold until the service finishes its place-detail request.
-	 *
-	 * @param {...*} args Original shared-service selection arguments.
-	 * @returns {Promise<void>} Place-selection completion.
-	 */
-	async handlePlaceSelection(...args) {
-		this.gmwPendingSelections++;
-
-		try {
-			await super.handlePlaceSelection(...args);
-		} finally {
-			this.gmwPendingSelections--;
-		}
-	}
-
-	/**
 	 * Register a listener using the existing Google event system.
 	 *
 	 * @param {string} name Event name.
@@ -293,6 +286,7 @@ export class GMWAddressAutocomplete extends AddressAutocomplete {
 		};
 		this.initializeOptions();
 		this.args.fetchFields = buildGMWPlaceFields(this.gmwOptions.fields);
+		this.setPendingSelection(null);
 		this.requestId++;
 		this.selectionContextId++;
 	}

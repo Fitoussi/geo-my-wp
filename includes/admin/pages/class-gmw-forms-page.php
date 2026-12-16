@@ -294,6 +294,7 @@ class GMW_Forms_Page {
 				}
 
 				$form_url = 'admin.php?page=gmw-forms&gmw_action=create_new_form&name=' . str_replace( ' ', '+', $button['name'] ) . '&addon=' . $button['addon'] . '&component=' . $button['component'] . '&object_type=' . $button['object_type'] . '&prefix=' . $button['prefix'] . '&slug=' . $button['slug'];
+				$form_url = add_query_arg( 'nonce', wp_create_nonce( 'gmw_create_new_form' ), $form_url );
 
 				$label        = esc_html( $button['name'] );
 				$premium_data = '';

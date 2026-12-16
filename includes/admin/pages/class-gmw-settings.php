@@ -267,16 +267,6 @@ class GMW_Settings {
 						),
 						'priority'    => 50,
 					),
-					'allow_tracking'     => array(
-						'name'       => 'allow_tracking',
-						'type'       => 'checkbox',
-						'default'    => '',
-						'label'      => __( 'Enable Usage Tracking', 'geo-my-wp' ),
-						'cb_label'   => __( 'Enable', 'geo-my-wp' ),
-						'desc'       => __( 'Allow GEO my WP track the plugin usage on your site.', 'geo-my-wp' ),
-						'attributes' => array(),
-						'priority'   => 100,
-					),
 					'minimize_options'   => array(
 						'name'       => 'minimize_options',
 						'type'       => 'checkbox',
@@ -339,10 +329,10 @@ class GMW_Settings {
 								'type'        => 'text',
 								'default'     => '',
 								'placeholder' => __( 'Enter email address', 'geo-my-wp' ),
-								'label'       => __( 'Valid Email Address', 'geo-my-wp' ),
+								'label'       => __( 'Nominatim contact email', 'geo-my-wp' ),
 								'desc'        => sprintf(
-									/* translators: %1$s: link, %2$s: link. */
-									__( 'Nominatim uses OpenStreetMap data for its geocoding services. It is free to use but requires a valid email address. <br />Visit <a href="%1$s" target="_blank">this page</a> to learn more about Nominatim and <a href="%2$s" target="_blank">this page</a> to learn about its usage policy.', 'geo-my-wp' ),
+									/* translators: 1: Nominatim website URL, 2: Nominatim usage policy URL. */
+									__( 'Your server includes this optional email address in geocoding requests to <a href="%1$s" target="_blank">Nominatim</a>. GEO my WP keeps it out of the JavaScript sent to visitors. Use a dedicated contact address if possible. Review the <a href="%2$s" target="_blank">Nominatim usage policy</a>.', 'geo-my-wp' ),
 									'https://nominatim.org',
 									'https://operations.osmfoundation.org/policies/nominatim/'
 								),
@@ -894,6 +884,11 @@ class GMW_Settings {
 
 		// Validate options.
 		$validated = $this->validate( $options );
+
+		// Keep the stored preference unchanged while usage tracking is disabled.
+		if ( 'general_settings' === $current_tab ) {
+			$validated[ $current_tab ]['allow_tracking'] = $current_options[ $current_tab ]['allow_tracking'] ?? 0;
+		}
 
 		$current_options[ $current_tab ] = $validated[ $current_tab ];
 

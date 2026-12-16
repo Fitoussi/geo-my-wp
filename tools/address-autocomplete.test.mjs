@@ -464,15 +464,143 @@ test('plain Enter retains native GMW submission, including an empty optional add
 test('Enter suppresses submission while selecting a suggestion or waiting for its details', async () => {
 	const f = await fixture();
 	const handle = new f.GMWAddressAutocomplete(f.input);
-	for (const pending of [false, true]) {
-		handle.gmwPendingSelections = pending ? 1 : 0;
-		handle.container.querySelector = () => pending ? null : {};
+	function pressEnter() {
 		const event = new Event('keydown', { cancelable: true });
 		Object.defineProperty(event, 'key', { value: 'Enter' });
 		handle.preventSubmitOnEnter(event);
 		assert.equal(event.defaultPrevented, true);
 	}
+	handle.container.querySelector = () => ({});
+	pressEnter();
+	handle.container.querySelector = () => null;
+	const pending = handle.handlePlaceSelection(place());
+	pressEnter();
+	await pending;
 	handle.destroy();
+});
+
+/** Let the test choose the order in which Google returns place details. */
+function delayedPlace(id) {
+	const requests = [];
+	const prediction = {
+		placeId: id,
+		text: id,
+		toPlace() {
+			return place({
+				id,
+				formattedAddress: id,
+				fetchFields: () => new Promise((resolve, reject) => requests.push({ resolve, reject })),
+			});
+		},
+	};
+	return { prediction, requests };
+}
+
+test('repeated Enter and click on one pending prediction fetch and announce it once', async () => {
+	const f = await fixture();
+	const handle = new f.GMWAddressAutocomplete(f.input);
+	const { prediction, requests } = delayedPlace('Maine');
+	let completed = 0;
+	let changes = 0;
+	const pending = [];
+	const item = {
+		classList: { add() {}, remove() {} },
+		click() {
+			pending.push(handle.handlePlaceSelection(prediction.toPlace(), prediction, handle.selectionContextId));
+		},
+	};
+	handle.addListener('place_changed', () => completed++);
+	f.input.addEventListener('change', () => changes++);
+	handle.container.querySelector = () => item;
+	handle.setupEventListeners();
+	handle.addKeyboardNavigation({ querySelectorAll: () => [item] });
+	for (const key of ['ArrowDown', 'Enter', 'Enter']) {
+		const event = Object.assign(new Event('keydown', { cancelable: true }), { key });
+		f.input.dispatchEvent(event);
+		assert.equal(event.defaultPrevented, true);
+	}
+	item.click();
+	assert.equal(requests.length, 1);
+	requests[0].resolve();
+	await Promise.all(pending);
+	assert.equal(completed, 1);
+	assert.equal(changes, 1);
+	handle.destroy();
+});
+
+for (const newerFirst of [true, false]) {
+	test('only the latest choice completes without retyping, newer first = ' + newerFirst, async () => {
+		const f = await fixture();
+		const handle = new f.GMWAddressAutocomplete(f.input);
+		const older = delayedPlace('Maine');
+		const newer = delayedPlace('Oregon');
+		const completed = [];
+		handle.addListener('place_changed', () => completed.push(f.input.value));
+		const first = handle.handlePlaceSelection(older.prediction.toPlace(), older.prediction);
+		const second = handle.handlePlaceSelection(newer.prediction.toPlace(), newer.prediction);
+		if (newerFirst) {
+			newer.requests[0].resolve();
+			await second;
+			assert.equal(f.entry.isSelecting(f.input), false);
+		} else {
+			older.requests[0].resolve();
+			await first;
+			assert.equal(f.entry.isSelecting(f.input), true);
+			assert.deepEqual(completed, []);
+		}
+		older.requests[0].resolve();
+		newer.requests[0].resolve();
+		await Promise.all([first, second]);
+		assert.deepEqual(completed, ['Oregon']);
+		assert.equal(f.input.value, 'Oregon');
+		assert.equal(f.entry.isSelecting(f.input), false);
+		handle.destroy();
+	});
+}
+
+test('editing or clearing invalidates details immediately and allows the same choice again', async () => {
+	const f = await fixture();
+	const handle = new f.GMWAddressAutocomplete(f.input);
+	handle.container.addEventListener = () => {};
+	handle.bindAutocompleteEvents();
+	for (const value of ['Edited', '']) {
+		const { prediction, requests } = delayedPlace('Maine');
+		const first = handle.handlePlaceSelection(prediction.toPlace(), prediction);
+		f.input.value = value;
+		f.input.dispatchEvent(new Event('input'));
+		assert.equal(f.entry.isSelecting(f.input), false);
+		const retry = handle.handlePlaceSelection(prediction.toPlace(), prediction);
+		requests[0].resolve();
+		await first;
+		assert.equal(f.input.value, value);
+		assert.equal(f.entry.isSelecting(f.input), true);
+		requests[1].resolve();
+		await retry;
+		assert.equal(f.input.value, 'Maine');
+	}
+	handle.destroy();
+});
+
+test('a failed selection can be retried and does not affect the same choice in another input', async () => {
+	const f = await fixture();
+	const first = new f.GMWAddressAutocomplete(f.input);
+	const other = Object.assign(new EventTarget(), { isConnected: true, value: '' });
+	const second = new f.GMWAddressAutocomplete(other);
+	const { prediction, requests } = delayedPlace('Maine');
+	const failed = first.handlePlaceSelection(prediction.toPlace(), prediction);
+	const independent = second.handlePlaceSelection(prediction.toPlace(), prediction);
+	requests[0].reject(new Error('Details unavailable'));
+	await failed;
+	assert.equal(f.entry.isSelecting(f.input), false);
+	assert.equal(f.entry.isSelecting(other), true);
+	const retry = first.handlePlaceSelection(prediction.toPlace(), prediction);
+	requests[1].resolve();
+	requests[2].resolve();
+	await Promise.all([independent, retry]);
+	assert.equal(f.input.value, 'Maine');
+	assert.equal(other.value, 'Maine');
+	first.destroy();
+	second.destroy();
 });
 
 test('selection announces one change and only suppresses the matching native duplicate', async () => {
@@ -566,19 +694,190 @@ test('reinitialization replaces the capture listener and destruction removes it'
 	assert.equal(handle.selectionChangeValue, null);
 });
 
-test('Location Form selection detection covers pending details and visible suggestions', async () => {
+test('pending details block search only in the owning form, before submission state changes', async () => {
 	const f = await fixture();
 	const handle = new f.GMWAddressAutocomplete(f.input);
+	const { prediction, requests } = delayedPlace('Maine');
+	const form = { find: () => ({ toArray: () => [f.input] }) };
+	const other = { find: () => ({ toArray: () => [new EventTarget()] }) };
+	const event = new Event('submit', { cancelable: true });
+	f.GMW.has_pending_address = method(core, 'has_pending_address : function(', f.context);
+	const submit = method(core, 'form_submission : function( form, event )', f.context);
+	handle.container.style.display = '';
+	handle.container.querySelector = () => ({});
+	assert.equal(f.entry.isSelecting(f.input), true);
+	assert.equal(f.GMW.has_pending_address(form), false);
+	const pending = handle.handlePlaceSelection(prediction.toPlace(), prediction);
+	handle.clearSuggestions();
+	assert.equal(f.input.ariaBusy, 'true');
+	assert.equal(f.GMW.has_pending_address(other), false);
+	assert.equal(submit(form, event), false);
+	assert.equal(event.defaultPrevented, true);
+	requests[0].resolve();
+	await pending;
+	assert.equal(f.GMW.has_pending_address(form), false);
+	assert.equal(f.input.ariaBusy, undefined);
+	handle.destroy();
+});
+
+test('Location Form waits before the host submission override and does not replay a blocked action', async () => {
+	const f = await fixture();
+	const handle = new f.GMWAddressAutocomplete(f.input);
+	const { prediction, requests } = delayedPlace('Maine');
+	let submit;
+	const form = {
+		on(name, callback) { assert.equal(name, 'submit'); submit = callback; },
+		find: () => ({ toArray: () => [f.input] }),
+	};
+	f.context.this_form = { vars: { form_element: form } };
+	f.context.jQuery = element => element;
+	f.GMW.has_pending_address = method(core, 'has_pending_address : function(', f.context);
+	f.state.filter = () => true;
+	method(locationForm, 'init_actions : function()', f.context)();
+	const pending = handle.handlePlaceSelection(prediction.toPlace(), prediction);
+	assert.equal(submit.call(form), false);
+	requests[0].resolve();
+	await pending;
+	assert.equal(f.state.filters.length, 0);
+	assert.equal(submit.call(form), true);
+	assert.equal(f.state.filters.length, 1);
+	handle.destroy();
+});
+
+test('a delayed AJAX save checks for a new selection before serializing location data', async () => {
+	const f = await fixture();
+	const handle = new f.GMWAddressAutocomplete(f.input);
+	const form = { find: () => ({ toArray: () => [f.input] }) };
+	f.context.this_form = { vars: { form_element: form } };
+	f.context.jQuery = element => element;
+	f.GMW.has_pending_address = method(core, 'has_pending_address : function(', f.context);
+	const save = method(locationForm, 'save_location : function()', f.context);
+	const pending = handle.handlePlaceSelection(place());
+	assert.equal(save(), false);
+	await pending;
+	assert.equal(f.entry.isPending(f.input), false);
+	handle.destroy();
+});
+
+test('busy state follows the newest request and recovers on failure, edit, option change and teardown', async () => {
+	const f = await fixture();
+	const handle = new f.GMWAddressAutocomplete(f.input);
+	handle.container.addEventListener = () => {};
+	handle.bindAutocompleteEvents();
+	f.input.ariaBusy = 'false';
+	for (const action of ['reject', 'edit', 'options', 'destroy']) {
+		const old = delayedPlace('Maine');
+		const latest = delayedPlace('Oregon');
+		const first = handle.handlePlaceSelection(old.prediction.toPlace(), old.prediction);
+		const second = handle.handlePlaceSelection(latest.prediction.toPlace(), latest.prediction);
+		old.requests[0].resolve();
+		await first;
+		assert.equal(f.entry.isPending(f.input), true);
+		assert.equal(f.input.ariaBusy, 'true');
+		if (action === 'reject') {
+			latest.requests[0].reject(new Error('Unavailable'));
+		} else {
+			if (action === 'edit') f.input.dispatchEvent(new Event('input'));
+			if (action === 'options') handle.setOptions({});
+			if (action === 'destroy') handle.destroy();
+			assert.equal(f.entry.isPending(f.input), false);
+			latest.requests[0].resolve();
+		}
+		await second;
+		assert.equal(f.input.ariaBusy, 'false');
+		assert.equal(f.entry.isPending(f.input), false);
+	}
+});
+
+test('legacy and unbound forms do not depend on the New Places bundle', async () => {
+	const f = await fixture();
+	const check = method(core, 'has_pending_address : function(', f.context);
+	f.context.GMWAutocomplete = undefined;
+	assert.equal(check({}), false);
+	f.context.gmwVars.googleLegacyPlaces = '1';
+	f.context.GMWAutocomplete = f.entry;
+	assert.equal(check({}), false);
+});
+
+function bindLocationEnter(f, { marked = true, dropdown } = {}) {
+	let keydown;
+	let confirmations = 0;
+	f.context.this_form = {
+		wrapper_element: '.form',
+		location_fields: { address: { id: f.input.id } },
+		action_fields: { submit_location: { id: 'save' }, confirm_location: { id: 'confirm' }, delete_location: { id: 'delete' } },
+		confirm_location() { confirmations++; },
+	};
+	f.context.jQuery = target => ({
+		length: target === '#' + f.input.id ? 1 : 0,
+		keypress() {},
+		on(event, handler) {
+			assert.equal(event, 'keydown');
+			keydown = handler;
+		},
+		hasClass: name => marked && name === 'gmw-lf-address-autocomplete',
+		css: () => dropdown,
+	});
+	method(locationForm, 'action_buttons : function()', f.context)();
+	return (which = 13) => {
+		keydown.call(f.input, { which });
+		return confirmations;
+	};
+}
+
+test('Location Form Enter confirms a manual Leaflet address without the New Places adapter', async () => {
+	const f = await fixture();
+	Object.assign(f.context.gmwVars, { mapsProvider: 'leaflet', geocodingProvider: 'nominatim' });
+	delete f.context.GMWAutocomplete;
+	const press = bindLocationEnter(f);
+	assert.equal(press(65), 0);
+	assert.equal(press(), 1);
+	assert.equal(f.context.this_form.fields_changed_status, 1);
+	f.context.GMWAutocomplete = {};
+	assert.equal(press(), 2);
+});
+
+test('Location Form Enter waits for a missing Google adapter only on autocomplete fields', async () => {
+	const f = await fixture();
+	Object.assign(f.context.gmwVars, { mapsProvider: 'leaflet', geocodingProvider: 'google_maps' });
+	delete f.context.GMWAutocomplete;
+	const press = bindLocationEnter(f);
+	assert.equal(press(), 0);
+	f.context.GMWAutocomplete = {};
+	assert.equal(press(), 0);
+	Object.assign(f.context.gmwVars, { mapsProvider: 'google_maps', geocodingProvider: 'nominatim' });
+	assert.equal(press(), 0);
+	assert.equal(bindLocationEnter(f, { marked: false })(), 1);
+});
+
+test('Location Form Legacy Enter confirms only with a hidden dropdown', async () => {
+	const f = await fixture();
+	f.context.gmwVars.googleLegacyPlaces = '1';
+	delete f.context.GMWAutocomplete;
+	assert.equal(bindLocationEnter(f)(), 0);
+	assert.equal(bindLocationEnter(f, { dropdown: 'block' })(), 0);
+	assert.equal(bindLocationEnter(f, { dropdown: 'none' })(), 1);
+});
+
+test('Location Form selection detection covers pending details and visible suggestions', async () => {
+	const f = await fixture();
+	Object.assign(f.context.gmwVars, { mapsProvider: 'leaflet', geocodingProvider: 'google_maps' });
+	const handle = new f.GMWAddressAutocomplete(f.input);
+	const press = bindLocationEnter(f);
 	assert.equal(f.entry.isSelecting(f.input), false);
 	let ready;
 	const pending = handle.handlePlaceSelection(place({ fetchFields: () => new Promise(resolve => { ready = resolve; }) }));
 	assert.equal(f.entry.isSelecting(f.input), true);
+	assert.equal(press(), 0);
+	assert.equal(press(), 0);
 	ready();
 	await pending;
 	assert.equal(f.entry.isSelecting(f.input), false);
+	assert.equal(press(), 1);
 	handle.container.style.display = '';
 	handle.container.querySelector = () => ({});
 	assert.equal(f.entry.isSelecting(f.input), true);
+	assert.equal(press(), 1);
 	handle.destroy();
 	assert.equal(f.entry.isSelecting(f.input), false);
 });

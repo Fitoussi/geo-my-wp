@@ -4,409 +4,295 @@
  *
  * @since 2.5
  *
- * @Author Eyal Fitoussi
- *
+ * @author Eyal Fitoussi
  * @package geo-my-wp
  */
 
-// Exit if accessed directly
 if ( ! defined( 'ABSPATH' ) ) {
-    exit;
+	exit;
 }
 
 /**
- * System info class
+ * Display and download the System Info report.
  *
- * This class was originally developed for the System Snapshot Report plugin by Reaktiv Studios, thank you.
+ * Originally developed for System Snapshot Report by Reaktiv Studios.
+ * Modified by Eyal Fitoussi for GEO my WP.
  *
- * Modified by Eyal Fitoussi to work with GEO my WP.
- *
- * @Since 3.0
- *
+ * @since 3.0
  */
 class GMW_System_Info {
 
-    /**
-     * __construct function.
-     *
-     * @access public
-     * @return void
-     */
-    public function __construct() {
-        add_action( 'gmw_download_system_info', array( $this, 'generate_system_info_file' ) );
-    }
-
-    /**
-     * helper function for number conversions
-     *
-     * @access public
-     * @param mixed $v
-     * @return void
-     */
-    public function num_convt( $v ) {
-        $l   = substr( $v, -1 );
-        $ret = substr( $v, 0, -1 );
-
-        switch ( strtoupper( $l ) ) {
-            case 'P': // fall-through
-            case 'T': // fall-through
-            case 'G': // fall-through
-            case 'M': // fall-through
-            case 'K': // fall-through
-                $ret *= 1024;
-                break;
-            default:
-                break;
-        }
-
-        return $ret;
-    }
-
-    /**
-     * generate data for report
-     *
-     */
-    public function get_data() {
-
-        // call WP database
-        global $wpdb;
-
-        // check for browser class add on
-        if ( ! class_exists( 'Browser' ) ) {
-            require_once( GMW_PATH . '/includes/libraries/browser.php' );
-        }
-
-        // do WP version check and get data accordingly
-        $browser    = new Browser();
-        $theme_data = wp_get_theme();
-        $theme      = $theme_data->Name . ' ' . $theme_data->Version;
-
-        // host name
-        $host = false;
-
-        if ( defined( 'WPE_APIKEY' ) ) {
-            $host = 'WP Engine';
-        } elseif ( defined( 'PAGELYBIN' ) ) {
-            $host = 'Pagely';
-        } else {
-            $host = gethostname();
-        }
-
-        // data checks for later
-        $frontpage  = get_option( 'page_on_front' );
-        $frontpost  = get_option( 'page_for_posts' );
-        $mu_plugins = get_mu_plugins();
-        $plugins    = get_plugins();
-        $active     = get_option( 'active_plugins', array() );
-
-        // multisite details
-        $nt_plugins = is_multisite() ? wp_get_active_network_plugins() : array();
-        $nt_active  = is_multisite() ? get_site_option( 'active_sitewide_plugins', array() ) : array();
-
-        $ms_sites = null;
-
-        if ( is_multisite() ) {
-            $ms_sites = get_sites();
-        }
-
-		// yes / no specifics
-		$ismulti  = is_multisite() ? __( 'Yes', 'geo-my-wp' ) : __( 'No', 'geo-my-wp' );
-		$safemode = ini_get( 'safe_mode' ) ? __( 'Yes', 'geo-my-wp' ) : __( 'No', 'geo-my-wp' );
-		$wpdebug  = defined( 'WP_DEBUG' ) ? WP_DEBUG ? __( 'Enabled', 'geo-my-wp' ) : __( 'Disabled', 'geo-my-wp' ) : __( 'Not Set', 'geo-my-wp' );
-		$tbprefx  = strlen( $wpdb->prefix ) < 16 ? __( 'Acceptable', 'geo-my-wp' ) : __( 'Too Long', 'geo-my-wp' );
-		$fr_page  = $frontpage ? get_the_title( $frontpage ) . ' (ID# ' . $frontpage . ')' . '' : __( 'n/a', 'geo-my-wp' );
-		$fr_post  = $frontpage ? get_the_title( $frontpost ) . ' (ID# ' . $frontpost . ')' . '' : __( 'n/a', 'geo-my-wp' );
-		$errdisp  = ini_get( 'display_errors' ) != false ? __( 'On', 'geo-my-wp' ) : __( 'Off', 'geo-my-wp' );
-
-		$jquchk = wp_script_is( 'jquery', 'registered' ) ? $GLOBALS['wp_scripts']->registered['jquery']->ver : __( 'n/a', 'geo-my-wp' );
-
-		$sessenb  = isset( $_SESSION ) ? __( 'Enabled', 'geo-my-wp' ) : __( 'Disabled', 'geo-my-wp' );
-		$usecck   = ini_get( 'session.use_cookies' ) ? __( 'On', 'geo-my-wp' ) : __( 'Off', 'geo-my-wp' );
-		$useocck  = ini_get( 'session.use_only_cookies' ) ? __( 'On', 'geo-my-wp' ) : __( 'Off', 'geo-my-wp' );
-		$hasfsock = function_exists( 'fsockopen' ) ? __( 'Your server supports fsockopen.', 'geo-my-wp' ) : __( 'Your server does not support fsockopen.', 'geo-my-wp' );
-		$hascurl  = function_exists( 'curl_init' ) ? __( 'Your server supports cURL.', 'geo-my-wp' ) : __( 'Your server does not support cURL.', 'geo-my-wp' );
-		$hassoap  = class_exists( 'SoapClient' ) ? __( 'Your server has the SOAP Client enabled.', 'geo-my-wp' ) : __( 'Your server does not have the SOAP Client enabled.', 'geo-my-wp' );
-		$hassuho  = extension_loaded( 'suhosin' ) ? __( 'Your server has SUHOSIN installed.', 'geo-my-wp' ) : __( 'Your server does not have SUHOSIN installed.', 'geo-my-wp' );
-		$openssl  = extension_loaded( 'openssl' ) ? __( 'Your server has OpenSSL installed.', 'geo-my-wp' ) : __( 'Your server does not have OpenSSL installed.', 'geo-my-wp' );
-
-		// start generating report
-		$report = '';
-		$report .= '<textarea readonly="readonly" id="gmw-system-info-content" name="gmw_system_info_content" style="width:100%;min-height:500px;">';
-
-		$report .= '### Begin System Info ###' . "\n";
-
-		// add filter for adding to report opening
-        //$report .= apply_filters( 'gmw_system_info_start', $report );
-
-        if ( $host ) {
-            $report .= "\n".'Host Provider:' . "\t\t\t" . $host ."\n";
-        }
-
-        $report .= "\n".'---------------------------------------------';
-        $report .= "\n\t\t".'** WORDPRESS DATA **'."\n";
-        $report .= '---------------------------------------------'."\n";
-        $report .= 'Multisite:'."\t\t\t\t".$ismulti."\n";
-        $report .= 'SITE_URL:'."\t\t\t\t".site_url()."\n";
-        $report .= 'HOME_URL:'."\t\t\t\t".home_url()."\n";
-        $report .= 'WP Version:'."\t\t\t\t".get_bloginfo( 'version' )."\n";
-        $report .= 'Permalink:'."\t\t\t\t".get_option( 'permalink_structure' )."\n";
-        $report .= 'Active Theme:'."\t\t\t".$theme."\n";
-        $report .= 'Post Types:'."\t\t\t\t".implode( ', ', get_post_types( '', 'names' ) )."\n";
-        $report .= 'Post Stati:'."\t\t\t\t".implode( ', ', get_post_stati() )."\n";
-
-        $user_count = count_users();
-
-		$report .= 'User Count:'."\t\t\t\t".$user_count['total_users']."\n";
-
-		$report .= "\n" . '---------------------------------------------';
-		$report .= "\n\t\t" . '** WORDPRESS CONFIG **' . "\n";
-		$report .= '---------------------------------------------' . "\n";
-		$report .= 'WP_DEBUG:' . "\t\t\t\t" . $wpdebug . "\n";
-		$report .= 'WP Memory Limit:' . "\t\t\t" . $this->num_convt( WP_MEMORY_LIMIT ) / ( 1024 ) . 'MB' . "\n";
-		$report .= 'Table Prefix:' . "\t\t\t\t" . $wpdb->base_prefix . "\n";
-		$report .= 'Prefix Length:' . "\t\t\t" . $tbprefx . ' (' . strlen( $wpdb->prefix ) . ' characters)' . "\n";
-		$report .= 'Show On Front:' . "\t\t\t" . get_option( 'show_on_front' ) . "\n";
-		$report .= 'Page On Front:' . "\t\t\t" . $fr_page . "\n";
-		$report .= 'Page For Posts:' . "\t\t\t" . $fr_post . "\n";
-
-		if ( is_multisite() ) :
-
-			$report .= "\n" . '---------------------------------------------';
-			$report .= "\n\t\t" . '** MULTISITE INFORMATION **' . "\n";
-			$report .= '---------------------------------------------' . "\n";
-			$report .= 'Total Sites:' . "\t\t\t\t" . get_blog_count() . "\n";
-
-			if ( is_array( $ms_sites[0] ) ) {
-				$report .= 'Base Site:' . "\t\t\t\t" . $ms_sites[0]['domain'] . "\n";
-			} elseif ( is_object( $ms_sites[0] ) ) {
-				$report .= 'Base Site:' . "\t\t\t\t" . $ms_sites[0]->domain . "\n";
-			}
-
-			$report .= 'All Sites:' . "\n";
-
-			foreach ( $ms_sites as $site ) {
-
-				if ( is_array( $site ) ) {
-
-					if ( $site['path'] != '/' ) {
-
-						$report .= "\t\t" . '- ' . $site['domain'] . $site['path'] . "\n";
-					}
-
-				} elseif ( is_object( $site ) ) {
-
-					if ( $site->path != '/' ) {
-
-						$report .= "\t\t" . '- ' . $site->domain . $site->path . "\n";
-					}
-				}
-			}
-
-			$report .= "\n";
-		endif;
-
-		$report .= "\n" . '---------------------------------------------';
-		$report .= "\n\t\t" . '** BROWSER DATA **' . "\n";
-		$report .= '---------------------------------------------' . "\n";
-		$report .= 'Platform:' . "\t\t\t\t\t" . $browser->getPlatform() . "\n";
-		$report .= 'Browser Name' . "\t\t\t" . $browser->getBrowser() . "\n";
-		$report .= 'Browser Version:' . "\t\t\t" . $browser->getVersion() . "\n";
-		$report .= 'Browser User Agent:' . "\t\t" . $browser->getUserAgent() . "\n";
-
-		$server_software = ! empty( $_SERVER['SERVER_SOFTWARE'] ) ? sanitize_text_field( wp_unslash( $_SERVER['SERVER_SOFTWARE'] ) ) : 'N/A';
-
-		$report .= "\n" . '---------------------------------------------';
-		$report .= "\n\t\t" . '** SERVER DATA **' . "\n";
-		$report .= '---------------------------------------------' . "\n";
-		$report .= 'jQuery Version' . "\t\t\t" . $jquchk . "\n";
-		$report .= 'PHP Version:' . "\t\t\t\t" . PHP_VERSION . "\n";
-		$report .= 'MySQL Version:' . "\t\t\t" . $wpdb->db_version() . "\n";
-		$report .= 'Server Software:' . "\t\t\t" . $server_software . "\n";
-
-		$report .= "\n" . '---------------------------------------------';
-		$report .= "\n\t\t" . '** PHP CONFIGURATION **' . "\n";
-		$report .= '---------------------------------------------' . "\n";
-		$report .= 'Safe Mode:' . "\t\t\t\t" . $safemode . "\n";
-		$report .= 'Memory Limit:' . "\t\t\t" . ini_get( 'memory_limit' ) . "\n";
-		$report .= 'Upload Max:' . "\t\t\t\t" . ini_get( 'upload_max_filesize' ) . "\n";
-		$report .= 'Post Max:' . "\t\t\t\t" . ini_get( 'post_max_size' ) . "\n";
-		$report .= 'Time Limit:' . "\t\t\t\t" . ini_get( 'max_execution_time' ) . "\n";
-		$report .= 'Max Input Vars:' . "\t\t\t" . ini_get( 'max_input_vars' ) . "\n";
-		$report .= 'Display Errors:' . "\t\t\t" . $errdisp . "\n";
-		$report .= 'Sessions:' . "\t\t\t\t" . $sessenb . "\n";
-		$report .= 'Session Name:' . "\t\t\t" . esc_html( ini_get( 'session.name' ) ) . "\n";
-		$report .= 'Cookie Path:' . "\t\t\t\t" . esc_html( ini_get( 'session.cookie_path' ) ) . "\n";
-		$report .= 'Save Path:' . "\t\t\t\t" . esc_html( ini_get( 'session.save_path' ) ) . "\n";
-		$report .= 'Use Cookies:' . "\t\t\t\t" . $usecck . "\n";
-		$report .= 'Use Only Cookies:' . "\t\t\t" . $useocck . "\n";
-		$report .= 'FSOCKOPEN:' . "\t\t\t\t" . $hasfsock . "\n";
-		$report .= 'cURL:' . "\t\t\t\t\t" . $hascurl . "\n";
-		$report .= 'SOAP Client:' . "\t\t\t\t" . $hassoap . "\n";
-		$report .= 'SUHOSIN:' . "\t\t\t\t" . $hassuho . "\n";
-		$report .= 'OpenSSL:' . "\t\t\t\t" . $openssl . "\n";
-
-       // $report .= "\n".'---------------------------------------------';
-       //$report .= "\n\t\t".'** PLUGIN INFORMATION **'."\n";
-       // $report .= '---------------------------------------------'."\n";
-
-        if ( $plugins && $mu_plugins ) :
-            $report .= 'Total Plugins:'."\t\t\t\t".( count( $plugins ) + count( $mu_plugins ) + count( $nt_plugins ) )."\n";
-        endif;
-
-        // output must-use plugins
-        if ( $mu_plugins ) :
-
-            $report .= "\n".'---------------------------------------------';
-            $report .= "\n\t\t".'** Must-Use Plugins: ('.count( $mu_plugins ).') **';
-            $report .= "\n".'---------------------------------------------'."\n";
-
-            foreach ( $mu_plugins as $mu_path => $mu_plugin ) :
-                $report .= "\t".'- '.$mu_plugin['Name'] . ' ' . $mu_plugin['Version'] ."\n";
-            endforeach;
-            $report .= "\n";
-        endif;
-
-        // if multisite, grab active network as well
-        if ( is_multisite() ) :
-            // active network
-            $report .= "\n".'---------------------------------------------';
-            $report .= "\n\t\t".'** Network Active Plugins: ('.count( $nt_plugins ).') **';
-            $report .= "\n".'---------------------------------------------'."\n";
-
-            foreach ( $nt_plugins as $plugin_path ) :
-                $plugin_base = plugin_basename( $plugin_path );
-
-                if ( ! array_key_exists( $plugin_base, $nt_active ) )
-                    continue;
-
-                $plugin = get_plugin_data( $plugin_path );
-
-                $report .= "\t".'- '.$plugin['Name'] . ' ' . $plugin['Version'] ."\n";
-            endforeach;
-            $report .= "\n";
-
-        endif;
-
-        // output active plugins
-        if ( $plugins ) :
-
-            $report .= "\n".'---------------------------------------------';
-            $report .= "\n\t\t".'** Active Plugins: ('.count( $active ).') **';
-            $report .= "\n".'---------------------------------------------'."\n";
-
-            foreach ( $plugins as $plugin_path => $plugin ) :
-                if ( ! in_array( $plugin_path, $active ) )
-                    continue;
-                $report .= "\t".'- '.$plugin['Name'] . ' ' . $plugin['Version'] ."\n";
-            endforeach;
-            $report .= "\n";
-        endif;
-
-        // output inactive plugins
-        /*if ( $plugins ) :
-
-            $report .= "\n".'------------------------'."\n";
-            $report .= 'Inactive Plugins: ('.( count( $plugins ) - count( $active ) ).')';
-            $report .= "\n".'------------------------'."\n";
-
-            foreach ( $plugins as $plugin_path => $plugin ) :
-                if ( in_array( $plugin_path, $active ) )
-                    continue;
-                $report .= "\t".'- '.$plugin['Name'] . ' ' . $plugin['Version'] ."\n";
-            endforeach;
-            $report .= "\n";
-        endif;*/
-
-        $report .= "\n".'---------------------------------------------';
-        $report .= "\n\t\t".'** GEO my WP Data **'."\n";
-        $report .= '---------------------------------------------'."\n";
-        $report .= serialize( gmw_get_options_group() );
-
-        // add filter for end of report
-        //$report .= apply_filters( 'gmw_system_info_end', $report );
-
-        // end it all
-        $report .= "\n\n".'---------------------------------------------'."\n";
-        $report .= "\n".'### End System Info ###';
-        $report .= '</textarea>';
-
-        return $report;
-    }
-
-    /**
-     * Generate text file for download.
-     *
-     * @return mixed
-     */
-    public function generate_system_info_file() {
-
-        if ( ! isset( $_POST['gmw_action'] ) || isset( $_POST['gmw_action'] ) && $_POST['gmw_action'] !== 'download_system_info' ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing, CSRF ok.
-            return;
-        }
-
-        // build out filename and timestamp.
-        $name   = sanitize_title_with_dashes( get_bloginfo( 'name' ), '', 'save' );
-        $file   = $name.'-gmw-system-info.txt';
-
-        $now    = time();
-        $stamp  = __( 'Report Generated: ', 'geo-my-wp' ).gmdate( 'm-d-Y @ g:i:sa', $now ).' system time';
-
-        $data   = '';
-        $data   .= $stamp."\n\n";
-
-		if ( ! empty( $_POST['gmw_system_info_content'] ) ) {  // phpcs:ignore WordPress.Security.NonceVerification.Missing, CSRF ok.
-			$data .= wp_strip_all_tags( sanitize_textarea_field( wp_unslash( $_POST['gmw_system_info_content'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, CSRF ok.
+	/**
+	 * Register the existing download action.
+	 */
+	public function __construct() {
+		add_action( 'gmw_download_system_info', [ $this, 'generate_system_info_file' ] );
+		add_filter( 'gmw_localize_options', [ $this, 'filter_script_settings' ] );
+	}
+
+	/**
+	 * Keep unrelated settings out of the shared script on the System Info tab.
+	 *
+	 * @since 4.5.5.8
+	 *
+	 * @param array $options Values prepared for the core script.
+	 * @return array
+	 */
+	public function filter_script_settings( $options ) {
+
+		if ( ! is_admin() || ! isset( $_GET['page'] ) || 'gmw-tools' !== $_GET['page'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only page selection.
+			return $options;
 		}
-        $data .= "\n\n".$stamp;
 
-        nocache_headers();
+		$tab = isset( $_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : 'system_info'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Match the Tools tab selection.
 
-        header( "Content-type: text/plain" );
-        header( 'Content-Disposition: attachment; filename="'.$file.'"' );
+		if ( 'system_info' !== $tab ) {
+			return $options;
+		}
 
-        echo $data;
+		// Core expects both groups even on pages without maps or geocoding.
+		$general             = $options['settings']['general'] ?? [];
+		$allowed             = [ 'country_code', 'language_code', 'smartbox_library' ];
+		$options['settings'] = [
+			'general' => [],
+			'api'     => [],
+		];
 
-        die();
-    }
+		foreach ( $allowed as $key ) {
 
-    /**
-     * display settings
-     *
-     * @access public
-     * @return void
-     */
-    public function output() {
-        global $wpdb, $gmw_options;
+			if ( isset( $general[ $key ] ) && is_string( $general[ $key ] ) ) {
+				$options['settings']['general'][ $key ] = $general[ $key ];
+			}
+		}
 
-        // get theme information
-        $theme_data = wp_get_theme();
-        $theme      = $theme_data->Name . ' ' . $theme_data->Version;
-        ?>
-        <form action="" method="post">
-            <p>
-                <input type="hidden" name="gmw_action" value="download_system_info">
-                <input type="submit" value="<?php _e( 'Download system info file', 'geo-my-wp' ); ?>" class="button button-primary gmw-system-info-download gmw-settings-action-button" name="gmw_system_info_download">
-                <input type="button" value="<?php _e( 'Copy to clipboard', 'geo-my-wp' ); ?>" onclic="jQuery( 'textarea#gmw-system-info-content' ).focus().select();" class="gmw-copy-system-info-button button button-secondary gmw-settings-action-button" name="">
-            </p>
-            <p><?php echo $this->get_data(); ?></p>
-            <p>
-                <input type="submit" value="<?php _e( 'Download system info file', 'geo-my-wp' ); ?>" class="button button-primary gmw-system-info-download gmw-settings-action-button" name="gmw_system_info_download">
-                <input type="button" value="<?php _e( 'Copy to clipboard', 'geo-my-wp' ); ?>" onclic="jQuery( 'textarea#gmw-system-info-content' ).focus().select();" class="gmw-copy-system-info-button button button-secondary gmw-settings-action-button" name="">
-            </p>
-        </form>
-        <script>
-        	jQuery( document ).ready( function($) {
+		return $options;
+	}
 
-        		$( '.gmw-copy-system-info-button' ).click(function(){
+	/**
+	 * Preserve the legacy conversion helper for existing callers.
+	 *
+	 * @param string $v Value with a size suffix.
+	 * @return string|int|float
+	 */
+	public function num_convt( $v ) {
+		$units = [ 'P', 'T', 'G', 'M', 'K' ];
+		$value = substr( $v, 0, -1 );
 
-				    $( '#gmw-system-info-content' ).focus().select();
+		if ( in_array( strtoupper( substr( $v, -1 ) ), $units, true ) ) {
+			$value *= 1024;
+		}
 
-				    document.execCommand( 'copy' );
+		return $value;
+	}
 
-				    alert( 'Copied!' );
-				});
-        	});
-        </script>
-        <?php
-    }
+	/**
+	 * Keep each diagnostic value on one line and skip unexpected data types.
+	 *
+	 * @param mixed $value Selected diagnostic value.
+	 * @return string
+	 */
+	private function report_value( $value ) {
+
+		if ( ! is_scalar( $value ) ) {
+			return 'n/a';
+		}
+
+		$value = wp_strip_all_tags( (string) $value, true );
+
+		return '' === $value ? 'n/a' : $value;
+	}
+
+	/**
+	 * List only plugin names and versions, without paths or other metadata.
+	 *
+	 * @param array $plugins Plugin headers for one activation scope.
+	 * @return string
+	 */
+	private function plugin_list( $plugins ) {
+		$lines = [];
+
+		foreach ( $plugins as $plugin ) {
+			$lines[] = '- ' . $this->report_value( $plugin['Name'] ?? '' ) . ' ' . $this->report_value( $plugin['Version'] ?? '' );
+		}
+
+		return implode( "\n", $lines );
+	}
+
+	/**
+	 * Build the same plain-text report for the screen and the download.
+	 *
+	 * @return string
+	 */
+	private function get_report() {
+		global $wpdb;
+
+		$theme      = wp_get_theme();
+		$plugins    = get_plugins();
+		$active     = array_intersect_key( $plugins, array_flip( (array) get_option( 'active_plugins', [] ) ) );
+		$extensions = array_keys( (array) gmw_get_addons_status(), 'active', true );
+		$configured = __( 'Configured', 'geo-my-wp' );
+		$not_set    = __( 'Not configured', 'geo-my-wp' );
+		$enabled    = __( 'Enabled', 'geo-my-wp' );
+		$disabled   = __( 'Disabled', 'geo-my-wp' );
+		$sections   = [
+			'GEO my WP Data'    => [
+				'Version'                => GMW_VERSION,
+				'Database version'       => get_option( 'gmw_db_version' ),
+				'Maps provider'          => gmw_get_option( 'api_providers', 'maps_provider' ),
+				'Geocoding provider'     => gmw_get_option( 'api_providers', 'geocoding_provider' ),
+				'Google browser API key' => gmw_get_option( 'api_providers', 'google_maps_client_side_api_key' ) ? $configured : $not_set,
+				'Google server API key'  => gmw_get_option( 'api_providers', 'google_maps_server_side_api_key' ) ? $configured : $not_set,
+				'Nominatim contact'      => gmw_get_option( 'api_providers', 'nominatim_email' ) ? $configured : $not_set,
+				'Default region'         => gmw_get_option( 'general_settings', 'country_code' ),
+				'Default language'       => gmw_get_option( 'general_settings', 'language_code' ),
+				'Internal cache'         => get_option( 'gmw_internal_cache_status' ) ? $enabled : $disabled,
+				'Active extensions'      => implode( ', ', $extensions ),
+			],
+			'WORDPRESS DATA'    => [
+				'WP Version'      => get_bloginfo( 'version' ),
+				'Multisite'       => is_multisite() ? $enabled : $disabled,
+				'Active Theme'    => $theme->get( 'Name' ),
+				'Theme Version'   => $theme->get( 'Version' ),
+				'WP_DEBUG'        => WP_DEBUG ? $enabled : $disabled,
+				'WP Memory Limit' => WP_MEMORY_LIMIT,
+				'Show On Front'   => get_option( 'show_on_front' ),
+				'Page On Front'   => absint( get_option( 'page_on_front' ) ),
+				'Page For Posts'  => absint( get_option( 'page_for_posts' ) ),
+			],
+			'SERVER DATA'       => [
+				'PHP Version'   => PHP_VERSION,
+				'MySQL Version' => $wpdb->db_version(),
+				'cURL'          => function_exists( 'curl_init' ) ? $enabled : $disabled,
+				'OpenSSL'       => extension_loaded( 'openssl' ) ? $enabled : $disabled,
+			],
+			'PHP CONFIGURATION' => [
+				'Memory Limit'   => ini_get( 'memory_limit' ),
+				'Upload Max'     => ini_get( 'upload_max_filesize' ),
+				'Post Max'       => ini_get( 'post_max_size' ),
+				'Time Limit'     => ini_get( 'max_execution_time' ),
+				'Max Input Vars' => ini_get( 'max_input_vars' ),
+				'Display Errors' => ini_get( 'display_errors' ) ? $enabled : $disabled,
+			],
+		];
+		$lines      = [ '### Begin System Info ###' ];
+
+		foreach ( $sections as $heading => $fields ) {
+			$lines[] = "\n** " . $heading . ' **';
+
+			foreach ( $fields as $label => $value ) {
+				$lines[] = $label . ': ' . $this->report_value( $value );
+			}
+		}
+
+		$lines[] = "\n** Active Plugins **";
+		$lines[] = $this->plugin_list( $active );
+
+		if ( is_multisite() ) {
+			$network = array_intersect_key( $plugins, (array) get_site_option( 'active_sitewide_plugins', [] ) );
+			$lines[] = "\n** Network Active Plugins **";
+			$lines[] = $this->plugin_list( $network );
+		}
+
+		$lines[] = "\n** Must-Use Plugins **";
+		$lines[] = $this->plugin_list( get_mu_plugins() );
+		$lines[] = "\n### End System Info ###";
+
+		return implode( "\n", $lines );
+	}
+
+	/**
+	 * Return the escaped report in the original read-only textarea.
+	 *
+	 * @return string
+	 */
+	public function get_data() {
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return '';
+		}
+
+		return '<textarea readonly="readonly" id="gmw-system-info-content" name="gmw_system_info_content" style="width:100%;min-height:500px;">' . esc_textarea( $this->get_report() ) . '</textarea>';
+	}
+
+	/**
+	 * Download a fresh report without trusting the submitted textarea.
+	 *
+	 * @return void
+	 */
+	public function generate_system_info_file() {
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You are not allowed to download system information.', 'geo-my-wp' ), 403 );
+		}
+
+		if ( ! isset( $_SERVER['REQUEST_METHOD'], $_POST['gmw_action'] ) || 'POST' !== $_SERVER['REQUEST_METHOD'] || 'download_system_info' !== $_POST['gmw_action'] ) {
+			return;
+		}
+
+		if (
+			! isset( $_POST['gmw_download_system_info_nonce'] )
+			|| ! is_string( $_POST['gmw_download_system_info_nonce'] )
+			|| ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['gmw_download_system_info_nonce'] ) ), 'gmw_download_system_info_nonce' )
+		) {
+			wp_die( esc_html__( 'The download request could not be verified.', 'geo-my-wp' ), 403 );
+		}
+
+		$file   = sanitize_title_with_dashes( get_bloginfo( 'name' ), '', 'save' ) . '-gmw-system-info.txt';
+		$stamp  = __( 'Report Generated: ', 'geo-my-wp' ) . gmdate( 'm-d-Y @ g:i:sa' ) . ' UTC';
+		$report = $this->get_report();
+
+		nocache_headers();
+		send_nosniff_header();
+		header( 'Content-Type: text/plain; charset=UTF-8' );
+		header( 'Content-Disposition: attachment; filename="' . $file . '"' );
+
+		// Plain-text attachment. Report values are stripped of tags when collected.
+		echo $stamp . "\n\n" . $report . "\n\n" . $stamp; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		exit;
+	}
+
+	/**
+	 * Display the System Info tab.
+	 *
+	 * @return void
+	 */
+	public function output() {
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		?>
+		<form action="" method="post">
+			<input type="hidden" name="gmw_action" value="download_system_info">
+			<?php wp_nonce_field( 'gmw_download_system_info_nonce', 'gmw_download_system_info_nonce' ); ?>
+			<?php $this->buttons(); ?>
+			<p><?php echo $this->get_data(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_data() escapes the textarea content. ?></p>
+			<?php $this->buttons(); ?>
+		</form>
+		<script>
+			jQuery( function( $ ) {
+				$( '.gmw-copy-system-info-button' ).on( 'click', function() {
+					$( '#gmw-system-info-content' ).focus().select();
+					document.execCommand( 'copy' );
+					alert( '<?php echo esc_js( __( 'Copied!', 'geo-my-wp' ) ); ?>' );
+				} );
+			} );
+		</script>
+		<?php
+	}
+
+	/**
+	 * Render the actions above and below the report.
+	 *
+	 * @return void
+	 */
+	private function buttons() {
+		?>
+		<p>
+			<input type="submit" value="<?php esc_attr_e( 'Download system info file', 'geo-my-wp' ); ?>" class="button button-primary gmw-system-info-download gmw-settings-action-button" name="gmw_system_info_download">
+			<input type="button" value="<?php esc_attr_e( 'Copy to clipboard', 'geo-my-wp' ); ?>" class="gmw-copy-system-info-button button button-secondary gmw-settings-action-button">
+		</p>
+		<?php
+	}
 }

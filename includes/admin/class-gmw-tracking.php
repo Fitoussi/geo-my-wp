@@ -80,8 +80,16 @@ class GMW_Tracking {
 			return;
 		}
 
-		$optin_url  = add_query_arg( 'gmw_action', 'opt_into_tracking' );
-		$optout_url = add_query_arg( 'gmw_action', 'opt_out_of_tracking' );
+		$optin_args  = [
+			'gmw_action'         => 'opt_into_tracking',
+			'gmw_tracking_nonce' => wp_create_nonce( 'gmw_opt_into_tracking' ),
+		];
+		$optout_args = [
+			'gmw_action'         => 'opt_out_of_tracking',
+			'gmw_tracking_nonce' => wp_create_nonce( 'gmw_opt_out_of_tracking' ),
+		];
+		$optin_url   = add_query_arg( $optin_args );
+		$optout_url  = add_query_arg( $optout_args );
 
 		$output = '<div class="gmw-tracking-notice gmw-admin-notice-box gmw-admin-notice-warning notice is-dismissible">';
 

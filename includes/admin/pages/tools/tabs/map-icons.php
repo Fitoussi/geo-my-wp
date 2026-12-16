@@ -16,22 +16,159 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Generate map icons section ( once per component ).
+ * Get the locator identifiers supported by the icon manager.
  *
- * @access public
+ * @since 4.5.5.8
+ *
+ * @return string[]
+ */
+function gmw_map_icon_locators() {
+
+	return [
+		'posts_locator',
+		'members_locator',
+		'bp_groups_locator',
+		'users_locator',
+	];
+}
+
+/**
+ * Check access to the premium icon manager.
+ *
+ * @since 4.5.5.8
+ *
+ * @return bool
+ */
+function gmw_can_manage_map_icons() {
+
+	return current_user_can( 'manage_options' ) && current_user_can( 'upload_files' ) && gmw_is_addon_active( 'premium_settings' );
+}
+
+/**
+ * Resolve a registered locator's icon directory without creating it.
+ *
+ * @since 4.5.5.8
+ *
+ * @param string $addon Locator identifier.
+ *
+ * @return array|false Icon directory details, or false for an unavailable target.
+ */
+function gmw_get_map_icon_target( $addon ) {
+
+	if ( ! gmw_can_manage_map_icons() || ! in_array( $addon, gmw_map_icon_locators(), true ) || ! gmw_is_addon_active( $addon ) ) {
+		return false;
+	}
+
+	$data = gmw_get_addon_data( $addon );
+
+	if ( ! isset( $data['slug'], $data['name'] ) || $addon !== $data['slug'] ) {
+		return false;
+	}
+
+	$folder  = ! empty( $data['templates_folder'] ) ? $data['templates_folder'] : $data['slug'];
+	$uploads = wp_get_upload_dir();
+
+	if ( ! is_string( $folder ) || ! preg_match( '/\A[a-zA-Z0-9_-]+\z/', $folder ) || ! empty( $uploads['error'] ) || empty( $uploads['basedir'] ) ) {
+		return false;
+	}
+
+	$parts = [
+		'geo-my-wp',
+		$folder,
+		'map-icons',
+	];
+	$path  = untrailingslashit( $uploads['basedir'] );
+
+	foreach ( $parts as $part ) {
+		$path .= '/' . $part;
+
+		if ( is_link( $path ) || ( file_exists( $path ) && ! is_dir( $path ) ) ) {
+			return false;
+		}
+	}
+
+	$subdir = '/' . implode( '/', $parts );
+
+	return [
+		'addon'  => $data,
+		'path'   => $path,
+		'url'    => untrailingslashit( $uploads['baseurl'] ) . $subdir,
+		'subdir' => $subdir,
+	];
+}
+
+/**
+ * Get the image types supported by the icon manager.
+ *
+ * @since 4.5.5.8
+ *
+ * @return array
+ */
+function gmw_map_icon_mime_types() {
+
+	return [
+		'jpg|jpeg|jpe' => 'image/jpeg',
+		'gif'          => 'image/gif',
+		'png'          => 'image/png',
+		'svg'          => 'image/svg+xml',
+	];
+}
+
+/**
+ * List the regular icon files available to both the renderer and deletion handler.
+ *
+ * @since 4.5.5.8
+ *
+ * @param string $directory Validated icon directory.
+ *
+ * @return array Absolute paths keyed by exact file name.
+ */
+function gmw_list_map_icons( $directory ) {
+
+	if ( ! is_dir( $directory ) || ! is_readable( $directory ) || is_link( $directory ) ) {
+		return [];
+	}
+
+	$icons = [];
+	$mimes = gmw_map_icon_mime_types();
+	$names = scandir( $directory );
+
+	if ( false === $names ) {
+		return [];
+	}
+
+	foreach ( $names as $name ) {
+		$path = $directory . '/' . $name;
+		$type = wp_check_filetype( $name, $mimes );
+
+		if ( '.' !== $name[0] && $type['type'] && ! is_link( $path ) && is_file( $path ) ) {
+			$icons[ $name ] = $path;
+		}
+	}
+
+	return $icons;
+}
+
+/**
+ * Generate a map icons section for one active locator.
  *
  * @since 4.0
  *
- * @author Eyal Fitoussi
+ * @param string $addon Locator identifier.
+ *
+ * @return void
  */
-
 function gmw_tools_generate_map_icon_section( $addon ) {
 
-	$addon_data = gmw_get_addon_data( $addon );
+	$target = gmw_get_map_icon_target( $addon );
 
-	if ( empty( $addon_data ) ) {
+	if ( ! $target ) {
 		return;
 	}
+
+	$addon_data = $target['addon'];
+	$map_icons  = gmw_list_map_icons( $target['path'] );
+	$form_url   = admin_url( 'admin.php?page=gmw-tools&tab=map_icons' );
 	?>
 	<div class="gmw-settings-panel gmw-tools-map-icons-panel <?php echo esc_attr( $addon_data['slug'] ); ?>-map-icons">
 
@@ -52,18 +189,11 @@ function gmw_tools_generate_map_icon_section( $addon ) {
 
 				<div class="gmw-settings-panel-field">
 
-					<?php
-					$upload_dir    = wp_upload_dir();
-					$addon_folder  = ! empty( $addon_data['templates_folder'] ) ? $addon_data['templates_folder'] : $addon;
-					$icons_dirname = $upload_dir['basedir'] . "/geo-my-wp/{$addon_folder}/map-icons/";
-					$icons_path    = $upload_dir['baseurl'] . "/geo-my-wp/{$addon_folder}/map-icons/";
-					$map_icons     = glob( $icons_dirname . '*.*' );
-
-					if ( ! empty( $map_icons ) ) { ?>
+					<?php if ( ! empty( $map_icons ) ) { ?>
 
 						<form style="padding-bottom: 15px;border-bottom: 1px solid #ededed;margin-bottom: 30px;" method="post"
 							enctype="multipart/form-data"
-							action="<?php echo admin_url( 'admin.php?page=gmw-tools&tab=map_icons' ); // WPCS: XSS ok. ?>">
+							action="<?php echo esc_url( $form_url ); ?>">
 
 							<h3>
 								<?php esc_html_e( 'Map Icons', 'geo-my-wp' ); ?>
@@ -73,15 +203,13 @@ function gmw_tools_generate_map_icon_section( $addon ) {
 								style="border: 1px solid #ededed;padding:5px 0px;border-radius: 5px;height: 300px;overflow-x:hidden;overflow-y: scroll;box-sizing: border-box;">
 								<?php
 
-								foreach ( $map_icons as $map_icon ) {
-
-									$file_name = basename( $map_icon );
+								foreach ( array_keys( $map_icons ) as $file_name ) {
 
 									echo '<p style="border-bottom: 1px solid #ededed;padding:10px 20px;margin:0;">';
 									echo '<label style="display: flex;align-items: center;gap: 0.5rem;">';
 									echo '<input type="checkbox" name="map_icons[]" value="' . esc_attr( $file_name ) . '" />'; // WPCS: XSS ok.
-									echo '<img style="height: 25px;width: auto;" src="' . esc_url( $icons_path . $file_name ) . '" />';
-									echo '<span>' . esc_attr( $file_name ) . '</span>';
+									echo '<img style="height: 25px;width: auto;" src="' . esc_url( $target['url'] . '/' . rawurlencode( $file_name ) ) . '" />';
+									echo '<span>' . esc_html( $file_name ) . '</span>';
 									echo '</label>';
 									echo '</p>';
 								}
@@ -111,7 +239,7 @@ function gmw_tools_generate_map_icon_section( $addon ) {
 					<?php } ?>
 
 					<form method="post" enctype="multipart/form-data"
-						action="<?php echo admin_url( 'admin.php?page=gmw-tools&tab=map_icons' ); // WPCS: XSS ok. ?>">
+						action="<?php echo esc_url( $form_url ); ?>">
 
 						<h3>
 							<?php esc_html_e( 'Upload Map Icons', 'geo-my-wp' ); ?>
@@ -146,15 +274,11 @@ function gmw_tools_generate_map_icon_section( $addon ) {
  */
 function gmw_output_map_icons_tab() {
 
+	if ( ! gmw_can_manage_map_icons() ) {
+		return;
+	}
+
 	do_action( 'gmw_map_icons_tab_top' );
-
-	$addons = array(
-		'posts_locator'     => __( 'Posts Locator', 'geo-my-wp' ),
-		'members_locator'   => __( 'BP Members Locator', 'geo-my-wp' ),
-		'bp_groups_locator' => __( 'BP Groups Locator', 'geo-my-wp' ),
-		'users_locator'     => __( 'Users Locator', 'geo-my-wp' ),
-	);
-
 	?>
 	<div class="gmw-admin-notice-box" style="grid-column: span 2;">
 		<?php esc_html_e( 'Use this page to upload custom map icons that will be used instead of the core map icons provided with the plugin.', 'geo-my-wp' ); ?>
@@ -162,12 +286,7 @@ function gmw_output_map_icons_tab() {
 
 	<?php
 
-	foreach ( $addons as $addon => $label ) {
-
-		if ( ! gmw_is_addon_active( $addon ) ) {
-			continue;
-		}
-
+	foreach ( gmw_map_icon_locators() as $addon ) {
 		gmw_tools_generate_map_icon_section( $addon );
 	}
 
@@ -180,10 +299,10 @@ function gmw_output_map_icons_tab() {
 
 				if (!jQuery(this).closest('form').find('.gmw-map-icons-list-wrapper input').is(':checked')) {
 
-					alert("<?php esc_html_e( 'You need to check at least one map icon that you would like to delete.', 'geo-my-wp' ); ?>");
+					alert("<?php echo esc_js( __( 'You need to check at least one map icon that you would like to delete.', 'geo-my-wp' ) ); ?>");
 					return false;
 				} else {
-					return confirm("<?php esc_html_e( 'This action cannot be undone. Would you like to proceed?', 'geo-my-wp' ); ?>");
+					return confirm("<?php echo esc_js( __( 'This action cannot be undone. Would you like to proceed?', 'geo-my-wp' ) ); ?>");
 				}
 			});
 		});
@@ -193,11 +312,50 @@ function gmw_output_map_icons_tab() {
 add_action( 'gmw_tools_map_icons_tab', 'gmw_output_map_icons_tab' );
 
 /**
+ * Verify an icon request before looking at files.
+ *
+ * @since 4.5.5.8
+ *
+ * @param string $action Expected icon action.
+ *
+ * @return array|false Validated target or false for an unrelated request.
+ */
+function gmw_verify_map_icon_request( $action ) {
+
+	if ( ! gmw_can_manage_map_icons() ) {
+		wp_die( esc_html__( 'You are not allowed to manage map icons.', 'geo-my-wp' ), 403 );
+	}
+
+	if ( ! isset( $_SERVER['REQUEST_METHOD'], $_POST['gmw_action'] ) || 'POST' !== $_SERVER['REQUEST_METHOD'] || $action !== $_POST['gmw_action'] ) {
+		return false;
+	}
+
+	$nonce = 'gmw_' . $action . '_nonce';
+
+	if (
+		! isset( $_POST[ $nonce ] )
+		|| ! is_string( $_POST[ $nonce ] )
+		|| ! wp_verify_nonce( wp_unslash( $_POST[ $nonce ] ), $nonce ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Verify the exact token.
+	) {
+		wp_die( esc_html__( 'The map icon request could not be verified.', 'geo-my-wp' ), 403 );
+	}
+
+	$addon  = isset( $_POST['map_icons_addon'] ) ? wp_unslash( $_POST['map_icons_addon'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Must match a registered, active locator exactly.
+	$target = gmw_get_map_icon_target( $addon );
+
+	if ( ! $target ) {
+		wp_die( esc_html__( 'The selected locator or its map icon folder is unavailable.', 'geo-my-wp' ), 400 );
+	}
+
+	return $target;
+}
+
+/**
  * Modify the upload directory for map icons.
  *
  * @since 4.4.0.3
  *
- * @param mixed $dir
+ * @param array $dir WordPress upload directory information.
  *
  * @return array
  */
@@ -205,180 +363,210 @@ function gmw_modify_map_icons_upload_dir( $dir ) {
 
 	global $gmw_custom_dirname;
 
-	return array(
-		'path'   => $dir['basedir'] . $gmw_custom_dirname,
-		'url'    => $dir['baseurl'] . $gmw_custom_dirname,
-		'subdir' => $gmw_custom_dirname,
-	) + $dir;
+	$dir['path']   = untrailingslashit( $dir['basedir'] ) . $gmw_custom_dirname;
+	$dir['url']    = untrailingslashit( $dir['baseurl'] ) . $gmw_custom_dirname;
+	$dir['subdir'] = $gmw_custom_dirname;
+
+	return $dir;
 }
 
 /**
- * Upload map icons action.
+ * Validate the entire batch before moving the first file.
+ *
+ * @since 4.5.5.8
+ *
+ * @param array $uploads Multiple file upload from PHP.
+ *
+ * @return array Valid uploads, or an empty list for an invalid batch.
+ */
+function gmw_prepare_map_icon_uploads( $uploads ) {
+
+	if ( ! is_array( $uploads ) || empty( $uploads['name'] ) || ! is_array( $uploads['name'] ) ) {
+		return [];
+	}
+
+	$files  = [];
+	$mimes  = gmw_map_icon_mime_types();
+	$fields = [
+		'name',
+		'type',
+		'tmp_name',
+		'error',
+		'size',
+	];
+
+	foreach ( $fields as $field ) {
+
+		if ( ! isset( $uploads[ $field ] ) || ! is_array( $uploads[ $field ] ) || array_keys( $uploads['name'] ) !== array_keys( $uploads[ $field ] ) ) {
+			return [];
+		}
+	}
+
+	foreach ( $uploads['name'] as $index => $name ) {
+		$tmp = $uploads['tmp_name'][ $index ];
+
+		if (
+			UPLOAD_ERR_OK !== $uploads['error'][ $index ]
+			|| ! is_string( $uploads['type'][ $index ] )
+			|| ! is_int( $uploads['size'][ $index ] ) || $uploads['size'][ $index ] <= 0
+			|| ! is_string( $name ) || '' === $name || wp_basename( $name ) !== $name
+			|| ! is_string( $tmp ) || ! is_uploaded_file( $tmp )
+		) {
+			return [];
+		}
+
+		$name    = sanitize_file_name( $name );
+		$icon    = wp_check_filetype( $name, $mimes );
+		$allowed = wp_check_filetype( $name );
+
+		if ( ! $icon['type'] || $allowed['type'] !== $icon['type'] ) {
+			return [];
+		}
+
+		// SVG remains subject to the site's upload policy and any installed sanitization filters.
+		if ( 'image/svg+xml' === $icon['type'] ) {
+			$actual = function_exists( 'mime_content_type' ) ? mime_content_type( $tmp ) : false;
+		} else {
+			$actual = wp_get_image_mime( $tmp );
+		}
+
+		if ( $actual !== $icon['type'] ) {
+			return [];
+		}
+
+		$files[] = [
+			'name'     => $name,
+			'type'     => $actual,
+			'tmp_name' => $tmp,
+			'error'    => UPLOAD_ERR_OK,
+			'size'     => $uploads['size'][ $index ],
+		];
+	}
+
+	return $files;
+}
+
+/**
+ * Upload map icons.
  *
  * @since 4.0
+ *
+ * @return void
  */
 function gmw_map_icons_upload() {
 
-	// Verify action.
-	if ( empty( $_POST['gmw_action'] ) || 'map_icons_upload' !== $_POST['gmw_action'] ) { // WPCS: CSRF ok.
+	global $gmw_custom_dirname;
+
+	$target = gmw_verify_map_icon_request( 'map_icons_upload' );
+
+	if ( ! $target ) {
 		return;
 	}
 
-	// look for nonce.
-	if ( empty( $_POST['gmw_map_icons_upload_nonce'] ) ) {
-		wp_die( esc_html__( 'Cheatin\' eh?!', 'geo-my-wp' ) );
+	$files = gmw_prepare_map_icon_uploads( $_FILES['map_icons'] ?? [] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Verified above. The helper validates PHP upload data and sanitizes each filename.
+
+	if ( ! $files ) {
+		wp_die( esc_html__( 'Select valid map icon images allowed by this site.', 'geo-my-wp' ), 400 );
 	}
 
-	// varify nonce.
-	if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['gmw_map_icons_upload_nonce'] ) ), 'gmw_map_icons_upload_nonce' ) ) {
-		wp_die( esc_html__( 'Cheatin\' eh?!', 'geo-my-wp' ) );
-	}
+	require_once ABSPATH . 'wp-admin/includes/file.php';
 
-	// Abort if no files were found.
-	if ( empty( $_FILES['map_icons']['name'][0] ) ) {
-		wp_die( esc_html__( 'You didn\'t select any files to upload.', 'geo-my-wp' ) );
-	}
-
-	// verify addon.
-	if ( empty( $_POST['map_icons_addon'] ) ) {
-		wp_die( esc_html__( 'Something went wrong. Try again or contact support.', 'geo-my-wp' ) );
-	}
-
-	global $gmw_custom_dirname;
-
-	$addon              = sanitize_text_field( wp_unslash( $_POST['map_icons_addon'] ) );
-	$addon_data         = gmw_get_addon_data( $addon );
-	$upload_dir         = wp_upload_dir();
-	$addon_folder       = ! empty( $addon_data['templates_folder'] ) ? $addon_data['templates_folder'] : $addon;
-	$gmw_custom_dirname = "/geo-my-wp/{$addon_folder}/map-icons";
-	$custom_dirname     = $upload_dir['basedir'] . $gmw_custom_dirname;
-	$allowed_types      = array( 'image/jpeg', 'image/gif', 'image/png', 'image/svg+xml' );
-
-	// Create custom map icons folder if not already exists.
-	if ( ! file_exists( $custom_dirname ) ) {
-		wp_mkdir_p( $custom_dirname );
-	}
-
-	$files          = array();
-	$uploaded_icons = map_deep( wp_unslash( $_FILES['map_icons'] ), 'sanitize_text_field' );
-
-	// Arrange files.
-	foreach ( $uploaded_icons as $key1 => $value1 ) { // phpcs:ignore sanitization ok.
-
-		foreach ( $value1 as $key2 => $value2 ) {
-			$files[ $key2 ][ $key1 ] = $value2;
-		}
-	}
+	$previous           = $gmw_custom_dirname ?? null;
+	$gmw_custom_dirname = $target['subdir'];
+	$completed          = 0;
 
 	add_filter( 'upload_dir', 'gmw_modify_map_icons_upload_dir' );
 
-	foreach ( $files as $file ) {
+	try {
 
-		// Verify the extension of the file.
-		if ( ! in_array( $file['type'], $allowed_types, true ) ) {
-			continue;
+		foreach ( $files as $file ) {
+			$result = wp_handle_upload( $file, [ 'test_form' => false ] );
+
+			if (
+				! empty( $result['error'] ) || empty( $result['file'] )
+				|| wp_normalize_path( dirname( $result['file'] ) ) !== wp_normalize_path( $target['path'] )
+				|| is_link( $result['file'] ) || ! is_file( $result['file'] )
+			) {
+				break;
+			}
+
+			++$completed;
 		}
-
-		// Verify the actual file type.
-		$type = mime_content_type( $file['tmp_name'] );
-
-		if ( ! in_array( $type, $allowed_types, true ) ) {
-			continue;
-		}
-
-		// Rename file if name already exists.
-		$file['name'] = wp_unique_filename( $custom_dirname, $file['name'] );
-
-		require_once ABSPATH . 'wp-admin/includes/file.php';
-
-		wp_handle_upload( $file, array( 'test_form' => false ) );
+	} finally {
+		remove_filter( 'upload_dir', 'gmw_modify_map_icons_upload_dir' );
+		$gmw_custom_dirname = $previous;
 	}
 
-	remove_filter( 'upload_dir', 'gmw_modify_map_icons_upload_dir' );
-
-	// Upload files.
-	/*foreach ( $files['name'] as $key => $file_name ) {
-
-		// Verify the extension of the file.
-		if ( ! in_array( $files['type'][ $key ], $allowed_types ) ) {
-			continue;
-		}
-
-		// Verify the actual file type.
-		$type = mime_content_type( $files['tmp_name'][ $key ] );
-
-		if ( ! in_array( $type, $allowed_types ) ) {
-			continue;
-		}
-
-		// Rename file if name already exists.
-		$unique_filename = wp_unique_filename( $custom_dirname, $file_name );
-
-		require_once ABSPATH . 'wp-admin/includes/file.php';
-
-		$uploadedfile = $file;
-
-		$movefile = wp_handle_upload($uploadedfile, array('test_form' => false));
-
-		// Uplaod file.
-		move_uploaded_file( $files['tmp_name'][ $key ], $custom_dirname . '/' . $unique_filename );
-	}*/
-
-	// Refresh icons in internal cache.
-	if ( function_exists( 'gmw_ps_collect_icons' ) ) {
-		gmw_ps_collect_icons();
-	}
-
-	$page = 'admin.php?page=gmw-tools&tab=map_icons&gmw_notice=&gmw_notice_status=updated';
-
-	wp_safe_redirect( admin_url( $page ) );
-
-	exit;
+	gmw_finish_map_icon_request( $completed, count( $files ) );
 }
 add_action( 'gmw_map_icons_upload', 'gmw_map_icons_upload' );
 
 /**
- * Delete map icons action.
+ * Delete only files present in the selected locator's current icon list.
  *
  * @since 4.0
+ *
+ * @return void
  */
 function gmw_map_icons_delete() {
 
-	// Verify action.
-	if ( empty( $_POST['gmw_action'] ) || 'map_icons_delete' !== $_POST['gmw_action'] ) { // WPCS: CSRF ok.
+	$target = gmw_verify_map_icon_request( 'map_icons_delete' );
+
+	if ( ! $target ) {
 		return;
 	}
 
-	// look for nonce.
-	if ( empty( $_POST['gmw_map_icons_delete_nonce'] ) ) {
-		wp_die( esc_html__( 'Cheatin\' eh?!', 'geo-my-wp' ) );
+	$names = isset( $_POST['map_icons'] ) ? wp_unslash( $_POST['map_icons'] ) : []; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Verified above and matched to exact server-side names below.
+
+	if ( empty( $names ) || ! is_array( $names ) ) {
+		wp_die( esc_html__( 'Select at least one map icon to delete.', 'geo-my-wp' ), 400 );
 	}
 
-	// varify nonce.
-	if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['gmw_map_icons_delete_nonce'] ) ), 'gmw_map_icons_delete_nonce' ) ) {
-		wp_die( esc_html__( 'Cheatin\' eh?!', 'geo-my-wp' ) );
+	$available = gmw_list_map_icons( $target['path'] );
+	$selected  = [];
+
+	foreach ( $names as $name ) {
+
+		if ( ! is_string( $name ) || ! isset( $available[ $name ] ) || isset( $selected[ $name ] ) ) {
+			wp_die( esc_html__( 'The map icon selection is invalid. Refresh the page and try again.', 'geo-my-wp' ), 400 );
+		}
+
+		$selected[ $name ] = $available[ $name ];
 	}
 
-	// Abort if no files were found.
-	if ( empty( $_POST['map_icons'] ) || empty( $_POST['map_icons_addon'] ) ) {
-		wp_die( esc_html__( 'You must check at least one map icon that you would like to delete.', 'geo-my-wp' ) );
+	$completed = 0;
+
+	foreach ( $selected as $path ) {
+
+		if ( is_link( $path ) || ! wp_delete_file_from_directory( $path, $target['path'] ) || file_exists( $path ) ) {
+			break;
+		}
+
+		++$completed;
 	}
 
-	$addon          = sanitize_text_field( wp_unslash( $_POST['map_icons_addon'] ) );
-	$addon_data     = gmw_get_addon_data( $addon );
-	$upload_dir     = wp_upload_dir();
-	$addon_folder   = ! empty( $addon_data['templates_folder'] ) ? $addon_data['templates_folder'] : $addon;
-	$custom_dirname = $upload_dir['basedir'] . "/geo-my-wp/{$addon_folder}/map-icons";
-	$map_icons      = array_map( 'sanitize_text_field', wp_unslash( $_POST['map_icons'] ) );
+	gmw_finish_map_icon_request( $completed, count( $selected ) );
+}
+add_action( 'gmw_map_icons_delete', 'gmw_map_icons_delete' );
 
-	// Delete files.
-	foreach ( $map_icons as $map_icon ) {
-		wp_delete_file( $custom_dirname . '/' . $map_icon );
-	}
+/**
+ * Refresh changed icons and redirect only after a successful batch.
+ *
+ * @since 4.5.5.8
+ *
+ * @param int $completed Number of files changed.
+ * @param int $total     Number of requested changes.
+ *
+ * @return void
+ */
+function gmw_finish_map_icon_request( $completed, $total ) {
 
-	// Refresh icons in cache.
-	if ( function_exists( 'gmw_ps_collect_icons' ) ) {
+	if ( $completed && function_exists( 'gmw_ps_collect_icons' ) ) {
 		gmw_ps_collect_icons();
+	}
+
+	if ( $completed !== $total ) {
+		wp_die( esc_html__( 'Some map icons could not be updated. Refresh the page to check which changes were applied.', 'geo-my-wp' ), 500 );
 	}
 
 	$page = 'admin.php?page=gmw-tools&tab=map_icons&gmw_notice=&gmw_notice_status=updated';
@@ -387,4 +575,3 @@ function gmw_map_icons_delete() {
 
 	exit;
 }
-add_action( 'gmw_map_icons_delete', 'gmw_map_icons_delete' );

@@ -173,6 +173,16 @@ function gmw_enqueue_scripts() {
 		$options['get_field_options_ajax_nonce'] = wp_create_nonce('gmw_get_field_options_ajax_nonce' );
 	}
 
+	// Keep the Google server key and Nominatim contact out of the shared script.
+	unset(
+		$options['settings']['api']['google_maps_server_side_api_key'],
+		$options['settings']['api']['nominatim_email']
+	);
+
+	if ( 'locationiq' !== $geocode_provider ) {
+		unset( $options['settings']['api']['locationiq_key'] );
+	}
+
 	wp_localize_script( 'gmw', 'gmwVars', $options );
 
 	// register location form.

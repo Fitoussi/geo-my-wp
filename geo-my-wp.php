@@ -7,7 +7,7 @@
  * Author URI:        http://www.geomywp.com
  * Version:           4.5.5.8
  * Requires at least: 5.6
- * Tested up to:      7.1
+ * Tested up to:      7.2
  * Requires PHP:      7.4
  * Text Domain:       geo-my-wp
  * Domain Path:       /languages

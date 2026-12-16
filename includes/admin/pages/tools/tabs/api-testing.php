@@ -23,6 +23,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @author Eyal Fitoussi
  */
 function gmw_output_api_testing_tab() {
+
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+
 	?>
 	<?php do_action( 'gmw_geocoders_testing_tab_top' ); ?>
 
@@ -30,7 +35,7 @@ function gmw_output_api_testing_tab() {
 
 	<div class="gmw-settings-panel gmw-tools-api-testing-panel">
 
-		<form method="post" action="<?php echo admin_url( 'admin.php?page=gmw-tools&tab=api_testing' ); // WPCS: XSS ok. ?>">
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin.php?page=gmw-tools&tab=api_testing' ) ); ?>">
 
 			<fieldset>
 
@@ -61,47 +66,44 @@ function gmw_output_api_testing_tab() {
 add_action( 'gmw_tools_api_testing_tab', 'gmw_output_api_testing_tab' );
 
 /**
- * Test Google Server API key
+ * Test the Google server API key when the diagnostics tab is displayed.
  *
  * @since 3.2
  */
 function gmw_google_server_key_test() {
 
-	// Verify action.
-	if ( empty( $_POST['gmw_action'] ) || 'google_server_key_test' !== $_POST['gmw_action'] ) { // WPCS: CSRF ok.
-		return;
-	}
-
-	// look for nonce.
-	if ( empty( $_POST['gmw_google_server_key_test_nonce'] ) ) {
-		return;
-	}
-
-	// varify nonce.
-	if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['gmw_google_server_key_test_nonce'] ) ), 'gmw_google_server_key_test_nonce' ) ) {
+	if ( ! gmw_verify_google_server_key_test_nonce() ) {
 		return;
 	}
 
 	$geocoder = new GMW_Google_Maps_Geocoder();
-	$result   = $geocoder->geocode( 'Manhattan New York US', array(), true );
+	$result   = $geocoder->geocode( 'Manhattan New York US', [], true );
 
-	if ( ! empty( $result['error'] ) ) {
+	if ( ! is_array( $result ) || ! isset( $result['lat'], $result['lng'] ) || isset( $result['error'] ) ) {
 
-		if ( ! empty( $result['data']->error_message ) ) {
-			$result['error'] .= ' - ' . $result['data']->error_message;
+		// Provider and transport error text can include request details. Display only known statuses.
+		$status   = is_array( $result ) ? ( $result['error'] ?? '' ) : '';
+		$messages = [
+			'REQUEST_DENIED'   => __( 'Check your server API key, its restrictions and access to the Geocoding API.', 'geo-my-wp' ),
+			'OVER_DAILY_LIMIT' => __( 'Check your API key, billing settings and daily usage limit.', 'geo-my-wp' ),
+			'OVER_QUERY_LIMIT' => __( 'Check your Geocoding API quota and try again later.', 'geo-my-wp' ),
+			'INVALID_REQUEST'  => __( 'Google could not process the test request.', 'geo-my-wp' ),
+			'ZERO_RESULTS'     => __( 'Google could not find the test address.', 'geo-my-wp' ),
+			'UNKNOWN_ERROR'    => __( 'Google encountered a temporary error. Try again later.', 'geo-my-wp' ),
+		];
+
+		if ( is_string( $status ) && isset( $messages[ $status ] ) ) {
+			$message = $status . ' — ' . $messages[ $status ];
+		} else {
+			$message = __( 'The server could not verify the API key. Check the connection to Google and try again.', 'geo-my-wp' );
 		}
+
 		?>
 		<div class="gmw-settings-panel gmw-admin-notice-box gmw-admin-notice-error">
 			<h3 class="gmw-admin-notice-title"><?php esc_attr_e( 'Geocoder Failed!', 'geo-my-wp' ); ?></h3>
 			<div class="gmw-admin-notice-content">
 				<div class="gmw-admin-notice-description">
-					<?php esc_html_e( 'There seems to be an issue with your Google Maps API Server Key. Geocoding failed with the error message:', 'geo-my-wp' ); ?>
-					<em style="background:rgba(255, 0, 0, 0.23);"><?php echo esc_html( $result['error'] ); ?></em>
-					<a style="font-size:12px;" href="#" onclick="event.preventDefault();jQuery( '#google-test-error-details' ).toggle()"><?php esc_html_e( '( Show error details )', 'geo-my-wp' ); ?></a>
-					<br />
-					<textarea id="google-test-error-details" readonly="readonly">
-						<?php print_r( $result ); // WPCS: XSS ok. ?>
-					</textarea>
+					<?php echo esc_html( $message ); ?>
 				</div>
 			</div>
 		</div>
@@ -123,27 +125,30 @@ function gmw_google_server_key_test() {
 }
 
 /**
- * Google Server API key text verify nonce.
+ * Verify the server key test for both the action hook and the tab renderer.
  *
  * @since 3.2
  *
- * @return [type] [description]
+ * @return bool Whether this request should run the test.
  */
 function gmw_verify_google_server_key_test_nonce() {
 
-	// Verify action.
-	if ( empty( $_POST['gmw_action'] ) || 'google_server_key_test' !== $_POST['gmw_action'] ) { // WPCS: CSRF ok.
-		return;
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'You are not allowed to test the server API key.', 'geo-my-wp' ), 403 );
 	}
 
-	// look for nonce.
-	if ( empty( $_POST['gmw_google_server_key_test_nonce'] ) ) {
-		wp_die( esc_html__( 'Cheatin\' eh?!', 'geo-my-wp' ) );
+	if ( ! isset( $_SERVER['REQUEST_METHOD'], $_POST['gmw_action'] ) || 'POST' !== $_SERVER['REQUEST_METHOD'] || 'google_server_key_test' !== $_POST['gmw_action'] ) {
+		return false;
 	}
 
-	// varify nonce.
-	if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['gmw_google_server_key_test_nonce'] ) ), 'gmw_google_server_key_test_nonce' ) ) {
-		wp_die( esc_html__( 'Cheatin\' eh?!', 'geo-my-wp' ) );
+	if (
+		! isset( $_POST['gmw_google_server_key_test_nonce'] )
+		|| ! is_string( $_POST['gmw_google_server_key_test_nonce'] )
+		|| ! wp_verify_nonce( wp_unslash( $_POST['gmw_google_server_key_test_nonce'] ), 'gmw_google_server_key_test_nonce' ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Verify the exact token without normalizing invalid input.
+	) {
+		wp_die( esc_html__( 'The server API key test could not be verified.', 'geo-my-wp' ), 403 );
 	}
+
+	return true;
 }
 add_action( 'gmw_google_server_key_test', 'gmw_verify_google_server_key_test_nonce' );

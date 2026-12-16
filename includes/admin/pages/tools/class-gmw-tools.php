@@ -14,21 +14,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// include files in tools page only.
-if ( empty( $_GET['page'] ) || 'gmw-tools' !== $_GET['page'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended, CSRF ok.
-	return;
-}
-
-require_once 'tabs/reset-gmw.php';
-require_once 'tabs/system-info.php';
-require_once 'tabs/api-testing.php';
-
-// Map icons tabs when the Premium Settings extension is activated.
-if ( gmw_is_addon_active( 'premium_settings' ) ) {
-	require_once 'tabs/map-icons.php';
-}
-require_once 'tabs/cache.php';
-
 /**
  * GMW Tools page
  *
@@ -42,9 +27,37 @@ class GMW_Tools {
 	public function __construct() {}
 
 	/**
+	 * Register Tools tabs after WordPress authentication is available.
+	 *
+	 * @since 4.5.5.8
+	 *
+	 * @return void
+	 */
+	public static function load_tabs() {
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		require_once __DIR__ . '/tabs/reset-gmw.php';
+		require_once __DIR__ . '/tabs/system-info.php';
+		require_once __DIR__ . '/tabs/api-testing.php';
+
+		if ( gmw_is_addon_active( 'premium_settings' ) ) {
+			require_once __DIR__ . '/tabs/map-icons.php';
+		}
+
+		require_once __DIR__ . '/tabs/cache.php';
+	}
+
+	/**
 	 * Display Tools page
 	 */
 	public function output() {
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
 
 		$current_tab = isset( $_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : 'system_info'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended, CSRF ok.
 		?>
@@ -147,4 +160,8 @@ class GMW_Tools {
 
 		return apply_filters( 'gmw_tools_tabs', $tabs );
 	}
+}
+
+if ( isset( $_GET['page'] ) && 'gmw-tools' === $_GET['page'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only selects the admin page.
+	add_action( 'plugins_loaded', [ 'GMW_Tools', 'load_tabs' ], 20 );
 }

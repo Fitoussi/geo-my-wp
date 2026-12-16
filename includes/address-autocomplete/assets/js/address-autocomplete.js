@@ -70,6 +70,7 @@ export class AddressAutocomplete {
 		this.closeHandler = {};
 		this.objectInstance = objectInstance;
 		this.selectionContextId = 0;
+		this.pendingSelection = null;
 		this.autocompleteProvider = 'places-new';
 
 		// Tracks whether a suggestion was explicitly selected
@@ -618,6 +619,12 @@ export class AddressAutocomplete {
 		// Input event with debounce
 		input.removeEventListener('input', this._inputHandler);
 		this._inputHandler = (event) => {
+			// An edit must also retire the old keyboard choice before the debounce finishes.
+			if (this.pendingSelection) {
+				this.setPendingSelection(null);
+				this.clearSuggestions();
+			}
+
 			// Editing permits another change, even if the old value is retyped.
 			this.selectionChangeValue = null;
 			clearTimeout(this.debounceTimer);
@@ -663,6 +670,22 @@ export class AddressAutocomplete {
 	}
 
 	/**
+	 * Keep the field editable while details load and restore its original busy state.
+	 *
+	 * @param {Object|null} selection Current request or null when finished.
+	 */
+	setPendingSelection(selection) {
+		if (selection && !this.pendingSelection) {
+			this.previousBusy = this.inputElement.ariaBusy;
+			this.inputElement.ariaBusy = 'true';
+		} else if (!selection && this.pendingSelection) {
+			this.inputElement.ariaBusy = this.previousBusy;
+		}
+
+		this.pendingSelection = selection;
+	}
+
+	/**
 	 * Handles selection of a place from the autocomplete suggestions.
 	 *
 	 * Fetches the configured place fields, updates the input value, dispatches
@@ -670,29 +693,44 @@ export class AddressAutocomplete {
 	 *
 	 * @param {Object} place - The selected place object from Google Places API.
 	 * @param {Object|null} rawPrediction - Raw prediction metadata used to preserve the user-visible label.
+	 * @param {number} contextId - Input context when the prediction was selected.
 	 * @returns {Promise<void>}
 	 */
 	async handlePlaceSelection(place, rawPrediction = null, contextId = this.selectionContextId) {
-
-		/**
-		 * @event gmw_address_autocomplete_place_selection_before
-		 * @description Fired before place data is processed and set in the input.
-		 * @type {CustomEvent}
-		 * @property {Object} detail.place - The place object selected.
-		 * @property {AddressAutocomplete} detail.instance - The autocomplete instance.
-		 */
-		document.dispatchEvent(new CustomEvent(`${this.prefix}_address_autocomplete_place_selection_before`, {
-			detail: { place, instance: this }
-		}));
-
-		clearTimeout(this.debounceTimer);
-
-		if (!place) {
-			console.error("Invalid place object:", place);
+		if (this._destroyed || contextId !== this.selectionContextId) {
 			return;
-	}
+		}
+
+		// Each activation can produce a fresh Place for the same prediction.
+		const key = rawPrediction?.placeId || place?.id || rawPrediction || place;
+
+		if (this.pendingSelection && this.pendingSelection.key === key) {
+			return;
+		}
+
+		// Compare the request itself on completion, even when a user chooses A, B, then A.
+		const selection = { key };
+		this.setPendingSelection(selection);
 
 		try {
+			/**
+			 * @event gmw_address_autocomplete_place_selection_before
+			 * @description Fired before place data is processed and set in the input.
+			 * @type {CustomEvent}
+			 * @property {Object} detail.place - The place object selected.
+			 * @property {AddressAutocomplete} detail.instance - The autocomplete instance.
+			 */
+			document.dispatchEvent(new CustomEvent(`${this.prefix}_address_autocomplete_place_selection_before`, {
+				detail: { place, instance: this }
+			}));
+
+			clearTimeout(this.debounceTimer);
+
+			if (!place) {
+				console.error("Invalid place object:", place);
+				return;
+			}
+
 			const userSelectedLabel = rawPrediction?.text?.toString() || '';
 
 			// Fetch fields and ensure the place object is ready
@@ -700,7 +738,7 @@ export class AddressAutocomplete {
 				fields: this.args.fetchFields
 			});
 
-			if (contextId !== this.selectionContextId) {
+			if (selection !== this.pendingSelection || contextId !== this.selectionContextId) {
 				return;
 			}
 
@@ -749,8 +787,12 @@ export class AddressAutocomplete {
 
 		} catch (error) {
 			console.error("Error fetching place fields:", error);
+		} finally {
+			if (selection === this.pendingSelection) {
+				this.setPendingSelection(null);
+			}
 		}
-    }
+	}
 
 	/**
 	 * Generates a new session token for the current autocomplete session and assigns it
@@ -819,6 +861,7 @@ export class AddressAutocomplete {
 	}
 
 	resetInteractionState() {
+		this.setPendingSelection(null);
 		this.selectionChangeValue = null;
 		this.selectionContextId += 1;
 		this.requestId += 1;

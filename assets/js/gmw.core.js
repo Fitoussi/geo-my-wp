@@ -1164,6 +1164,20 @@ var GMW = {
 		}
     },
 
+	/**
+	 * Check only the address fields associated with the current action.
+	 *
+	 * @param {jQuery} container Form or Location Form wrapper.
+	 * @return {boolean} Whether a selected place is waiting for details.
+	 */
+	has_pending_address : function( container ) {
+		if ( '0' !== gmwVars.googleLegacyPlaces || typeof GMWAutocomplete === 'undefined' ) {
+			return false;
+		}
+
+		return container.find( 'input.gmw-address-autocomplete, input.gmw-lf-address-autocomplete' ).toArray().some( GMWAutocomplete.isPending );
+	},
+
     /**
      * Form submission function.
      *
@@ -1175,6 +1189,11 @@ var GMW = {
      * @return {[type]}       [description]
      */
     form_submission : function( form, event ) {
+
+		if ( GMW.has_pending_address( form ) ) {
+			event.preventDefault();
+			return false;
+		}
 
         // set form variables
         GMW.vars.form_submission.status = true;
@@ -3294,8 +3313,14 @@ if ( jQuery( '.gmw-current-location-wrapper' ).length ) {
 
 	            event.preventDefault();
 
+				var form = jQuery( this ).closest( 'form' );
+
+				if ( GMW.has_pending_address( form ) ) {
+					return false;
+				}
+
 	            // get the element ID
-	            GMW_Current_Location.object_id = jQuery( this ).closest( 'form' ).data( 'element-id' );
+	            GMW_Current_Location.object_id = form.data( 'element-id' );
 
 	            // make sure address field is not empty
 	            if ( jQuery( '#gmw-cl-address-input-' + GMW_Current_Location.object_id ).val().length === 0 ) {

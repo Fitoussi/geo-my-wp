@@ -154,24 +154,19 @@ if ( ! class_exists( 'GMW_Export' ) ) :
 		 */
 		public function csv_rows_out() {
 
-			$data = $this->get_data();
-			$cols = $this->get_csv_cols();
+			$data       = $this->get_data();
+			$column_ids = array_keys( $this->get_csv_cols() );
 
-			// Output each row.
+			// Follow the filtered header order even when the database returns columns in a different order.
 			foreach ( $data as $row ) {
 
-				$i = 1;
+				$values = [];
 
-				foreach ( $row as $col_id => $column ) {
-
-					// Make sure the column is valid.
-					if ( array_key_exists( $col_id, $cols ) ) {
-						echo '"' . addslashes( $column ) . '"';
-						echo count( $cols ) === $i ? '' : ',';
-						$i++;
-					}
+				foreach ( $column_ids as $col_id ) {
+					$values[] = '"' . addslashes( (string) ( $row[ $col_id ] ?? '' ) ) . '"';
 				}
-				echo "\r\n";
+
+				echo implode( ',', $values ) . "\r\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSV values use the existing export escaping above.
 			}
 		}
 

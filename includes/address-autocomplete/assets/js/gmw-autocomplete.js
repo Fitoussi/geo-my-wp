@@ -1,5 +1,5 @@
 /** Contained public entry for GMW's existing autocomplete handlers. */
-import { GMWAddressAutocomplete, isGMWAutocompleteSelecting } from './gmw-adapter.js';
+import { GMWAddressAutocomplete, isGMWAutocompletePending, isGMWAutocompleteSelecting } from './gmw-adapter.js';
 import { loadGMWGooglePlaces } from './google-places-loader.js';
 
 const requests = new WeakMap();
@@ -23,4 +23,4 @@ export async function create(input, options) {
 	return new GMWAddressAutocomplete(input, options);
 }
 
-export { GMWAddressAutocomplete, isGMWAutocompleteSelecting as isSelecting };
+export { GMWAddressAutocomplete, isGMWAutocompletePending as isPending, isGMWAutocompleteSelecting as isSelecting };

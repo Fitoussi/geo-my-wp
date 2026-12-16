@@ -23,6 +23,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @author Eyal Fitoussi
  */
 function gmw_output_internal_cache_tab() {
+
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+
 	?>
 
 	<?php do_action( 'gmw_internal_cache_tab_top' ); ?>
@@ -128,12 +133,18 @@ function gmw_output_internal_cache_tab() {
 
 							<label>
 								<input type="checkbox" class="gmw-cache-item" name="cache_items[]" value="search_queries" />
-								<?php printf( __( 'Search queries ( %s entries )', 'geo-my-wp' ), $count['search_queries'] ); ?>
+								<?php
+								/* translators: %s: Number of cached search queries. */
+								printf( esc_html__( 'Search queries ( %s entries )', 'geo-my-wp' ), esc_html( $count['search_queries'] ) );
+								?>
 							</label>
 
 							<label>
 								<input type="checkbox" class="gmw-cache-item" name="cache_items[]" value="geocoded_data" />
-								<?php printf( __( 'Geocoded data ( %s entries )', 'geo-my-wp' ), $count['geocoded_data'] ); ?>
+								<?php
+								/* translators: %s: Number of cached geocoding results. */
+								printf( esc_html__( 'Geocoded data ( %s entries )', 'geo-my-wp' ), esc_html( $count['geocoded_data'] ) );
+								?>
 							</label>
 
 						</div>
@@ -175,29 +186,27 @@ add_action( 'gmw_tools_internal_cache_tab', 'gmw_output_internal_cache_tab' );
  */
 function gmw_update_cache_status() {
 
-	// Verify action.
-	if ( empty( $_POST['gmw_action'] ) || empty( $_POST['cache_action'] ) || 'update_cache_status' !== $_POST['gmw_action'] ) { // WPCS: CSRF ok.
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'You are not allowed to manage the cache.', 'geo-my-wp' ), 403 );
+	}
+
+	if ( ! isset( $_SERVER['REQUEST_METHOD'], $_POST['gmw_action'] ) || 'POST' !== $_SERVER['REQUEST_METHOD'] || 'update_cache_status' !== $_POST['gmw_action'] ) {
 		return;
 	}
 
-	// look for nonce.
-	if ( empty( $_POST['gmw_update_cache_status_nonce'] ) ) {
-		wp_die( esc_html__( 'Cheatin\' eh?!', 'geo-my-wp' ) );
+	if (
+		! isset( $_POST['gmw_update_cache_status_nonce'] )
+		|| ! is_string( $_POST['gmw_update_cache_status_nonce'] )
+		|| ! wp_verify_nonce( wp_unslash( $_POST['gmw_update_cache_status_nonce'] ), 'gmw_update_cache_status_nonce' ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Verify the exact token without normalizing invalid input.
+	) {
+		wp_die( esc_html__( 'The cache request could not be verified.', 'geo-my-wp' ), 403 );
 	}
 
-	// varify nonce.
-	if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['gmw_update_cache_status_nonce'] ) ), 'gmw_update_cache_status_nonce' ) ) {
-		wp_die( esc_html__( 'Cheatin\' eh?!', 'geo-my-wp' ) );
+	if ( ! isset( $_POST['cache_action'] ) || ( 'enable' !== $_POST['cache_action'] && 'disable' !== $_POST['cache_action'] ) ) {
+		wp_die( esc_html__( 'Select a valid cache action.', 'geo-my-wp' ), 400 );
 	}
 
-	$action = sanitize_text_field( wp_unslash( $_POST['cache_action'] ) );
-
-	// update status.
-	if ( 'disable' === $action ) {
-		update_option( 'gmw_internal_cache_status', 0 );
-	} else {
-		update_option( 'gmw_internal_cache_status', 1 );
-	}
+	update_option( 'gmw_internal_cache_status', 'enable' === $_POST['cache_action'] ? 1 : 0 );
 
 	$page = 'admin.php?page=gmw-tools&tab=internal_cache&gmw_notice=&gmw_notice_status=updated';
 
@@ -214,30 +223,48 @@ add_action( 'gmw_update_cache_status', 'gmw_update_cache_status' );
  */
 function gmw_clear_cache() {
 
-	// Verify action.
-	if ( empty( $_POST['gmw_action'] ) || 'clear_cache' !== $_POST['gmw_action'] ) { // WPCS: CSRF ok.
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'You are not allowed to manage the cache.', 'geo-my-wp' ), 403 );
+	}
+
+	if ( ! isset( $_SERVER['REQUEST_METHOD'], $_POST['gmw_action'] ) || 'POST' !== $_SERVER['REQUEST_METHOD'] || 'clear_cache' !== $_POST['gmw_action'] ) {
 		return;
 	}
 
-	// Make sure at least one item is checked.
-	if ( empty( $_POST['cache_items'] ) ) {
-		wp_die( esc_html__( 'You must check at least one cache item that you would like to clear.', 'geo-my-wp' ) );
+	if (
+		! isset( $_POST['gmw_clear_cache_nonce'] )
+		|| ! is_string( $_POST['gmw_clear_cache_nonce'] )
+		|| ! wp_verify_nonce( wp_unslash( $_POST['gmw_clear_cache_nonce'] ), 'gmw_clear_cache_nonce' ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Verify the exact token without normalizing invalid input.
+	) {
+		wp_die( esc_html__( 'The cache request could not be verified.', 'geo-my-wp' ), 403 );
 	}
 
-	// look for nonce.
-	if ( empty( $_POST['gmw_clear_cache_nonce'] ) ) {
-		wp_die( esc_html__( 'Cheatin\' eh?!', 'geo-my-wp' ) );
+	if ( empty( $_POST['cache_items'] ) || ! is_array( $_POST['cache_items'] ) ) {
+		wp_die( esc_html__( 'You must check at least one cache item that you would like to clear.', 'geo-my-wp' ), 400 );
 	}
 
-	// varify nonce.
-	if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['gmw_clear_cache_nonce'] ) ), 'gmw_clear_cache_nonce' ) ) {
-		wp_die( esc_html__( 'Cheatin\' eh?!', 'geo-my-wp' ) );
+	$items   = wp_unslash( $_POST['cache_items'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only exact cache group names are accepted below.
+	$allowed = [
+		'search_queries',
+		'geocoded_data',
+	];
+
+	foreach ( $items as $item ) {
+
+		if ( ! in_array( $item, $allowed, true ) ) {
+			wp_die( esc_html__( 'Select valid cache items to clear.', 'geo-my-wp' ), 400 );
+		}
 	}
 
-	$items = array_map( 'sanitize_text_field', wp_unslash( $_POST['cache_items'] ) );
+	if ( count( $items ) !== count( array_unique( $items ) ) ) {
+		wp_die( esc_html__( 'Select each cache item only once.', 'geo-my-wp' ), 400 );
+	}
 
-	// delete transients.
 	$count = gmw_delete_transients( $items );
+
+	if ( false === $count ) {
+		wp_die( esc_html__( 'The selected cache items could not be cleared.', 'geo-my-wp' ) );
+	}
 
 	$page = 'admin.php?page=gmw-tools&tab=internal_cache&gmw_notice=transients_deleted&count=' . $count . '&gmw_notice_status=updated';
 
@@ -262,18 +289,16 @@ function gmw_get_cache_count() {
 		"SELECT COUNT(*)
 		FROM $wpdb->options
 		WHERE option_name LIKE '\_transient\_gmw%'
-		AND option_name NOT LIKE '\_transient\_gmw_geocoded%'
-		AND option_name NOT LIKE '\_transient\_gmw_verify_license_keys%'
-		AND option_name NOT LIKE '\_transient\_gmw_extensions_feed%'",
+		AND option_name NOT LIKE '\_transient\_gmw\_geocoded%'
+		AND option_name NOT LIKE '\_transient\_gmw\_verify\_license\_keys%'
+		AND option_name NOT LIKE '\_transient\_gmw\_extensions\_feed%'",
 		0
 	); // WPCS: db call ok, cache ok.
 
 	$geocoded = $wpdb->get_col(
 		"SELECT COUNT(*)
 		FROM $wpdb->options
-		WHERE option_name LIKE '\_transient\_gmw_geocoded%'
-		AND option_name NOT LIKE '\_transient\_gmw_verify_license_keys%'
-		AND option_name NOT LIKE '\_transient\_gmw_extensions_feed%'",
+		WHERE option_name LIKE '\_transient\_gmw\_geocoded%'",
 		0
 	); // WPCS: db call ok, cache ok.
 
@@ -284,88 +309,51 @@ function gmw_get_cache_count() {
 }
 
 /**
- * Delete all of GEO my WP's transients.
- *
- * @return integer count of deleted transients.
+ * Delete the selected cache groups and their expiration records.
  *
  * @since 4.1
+ *
+ * @param string[] $items Cache groups selected on the Tools screen.
+ *
+ * @return int|false Deleted row count, or false for an invalid selection or query failure.
  */
 function gmw_delete_transients( $items ) {
 
 	global $wpdb;
 
-	$sql = '';
-
-	if ( count( $items ) === 2 ) {
-
-		$sql = "
-		WHERE ( option_name LIKE '_transient_gmw%'
-		OR option_name LIKE '_transient_timeout_gmw%' )";
-
-	} elseif ( in_array( 'search_queries', $items, true ) ) {
-
-		$sql = "
-		WHERE ( option_name LIKE '_transient_gmw%'
-		OR option_name LIKE '_transient_timeout_gmw%' )
-		AND option_name NOT LIKE '_transient_gmw_geocoded%'
-		AND option_name NOT LIKE '_transient_timeout_gmw_geocoded%'";
-
-	} else {
-		$sql = "
-		WHERE ( option_name LIKE '_transient_gmw_geocoded%'
-		OR option_name LIKE '_transient_timeout_gmw_geocoded%' )";
+	if ( empty( $items ) || ! is_array( $items ) ) {
+		return false;
 	}
 
-	// phpcs:disable
-	$count = $wpdb->query(
-		"DELETE FROM $wpdb->options
-		$sql
-		/*AND option_name NOT LIKE '_transient_gmw_get%'*/
-		AND option_name NOT LIKE '_transient_gmw_verify_license_keys%'
-		AND option_name NOT LIKE '_transient_timeout_gmw_verify_license_keys%'
-		AND option_name NOT LIKE '_transient_gmw_extensions_feed%'
-		AND option_name NOT LIKE '_transient_timeout_gmw_extensions_feed%'"
-	); // WPCS: db call ok, cache ok.
-	// phpcs:enable
+	$clear_queries  = in_array( 'search_queries', $items, true );
+	$clear_geocoded = in_array( 'geocoded_data', $items, true );
 
-	return $count;
+	if ( count( $items ) !== (int) $clear_queries + (int) $clear_geocoded ) {
+		return false;
+	}
 
-	/*if ( count( $items ) === 2 ) {
+	// Include both cache groups by default and narrow the selection for a single group.
+	$prefix = $clear_queries ? 'gmw' : 'gmw_geocoded';
 
-		$count = $wpdb->query(
-			"DELETE FROM $wpdb->options a, $wpdb->options b
-			WHERE a.option_name LIKE '\_transient\_gmw%'
-			AND a.option_name NOT LIKE '\_transient\_gmw_verify_license_keys%'
-			AND a.option_name NOT LIKE '\_transient\_gmw_extensions_feed%'
-			AND b.option_name = CONCAT( '_transient_timeout_', SUBSTRING( a.option_name, 12 ) )"
-		); // WPCS: db call ok, cache ok.
-
-		return $count;
-
-	} elseif ( in_array( 'queries', $items, true ) ) {
-
-		$count = $wpdb->query(
-			"DELETE a, b FROM $wpdb->options a, $wpdb->options b
-			WHERE a.option_name LIKE '\_transient\_gmw%'
-			AND a.option_name NOT LIKE '\_transient\_gmw_geocoded%'
-			AND a.option_name NOT LIKE '\_transient\_gmw_verify_license_keys%'
-			AND a.option_name NOT LIKE '\_transient\_gmw_extensions_feed%'
-			AND b.option_name = CONCAT( '_transient_timeout_', SUBSTRING( a.option_name, 12 ) )"
-		); // WPCS: db call ok, cache ok.
-
-		echo $count;
-		df();
-		return $count;
-
-	} else {
-
-		$count = $wpdb->query(
+	// Delete values and expiration records together, preserving license and extension data.
+	return $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bulk deletion of transient rows is the cache invalidation.
+		$wpdb->prepare(
 			"DELETE FROM $wpdb->options
-			WHERE option_name LIKE '\_transient\_gmw_geocoded%'
-			AND option_name NOT LIKE '\_transient\_gmw_verify_license_keys%'
-			AND option_name NOT LIKE '\_transient\_gmw_extensions_feed%'"
-		); // WPCS: db call ok, cache ok.
-
-		return $count;
-	}*/
+			WHERE ( option_name LIKE %s OR option_name LIKE %s )
+			AND ( %d = 1 OR ( option_name NOT LIKE %s AND option_name NOT LIKE %s ) )
+			AND option_name NOT LIKE %s
+			AND option_name NOT LIKE %s
+			AND option_name NOT LIKE %s
+			AND option_name NOT LIKE %s",
+			$wpdb->esc_like( '_transient_' . $prefix ) . '%',
+			$wpdb->esc_like( '_transient_timeout_' . $prefix ) . '%',
+			(int) $clear_geocoded,
+			$wpdb->esc_like( '_transient_gmw_geocoded' ) . '%',
+			$wpdb->esc_like( '_transient_timeout_gmw_geocoded' ) . '%',
+			$wpdb->esc_like( '_transient_gmw_verify_license_keys' ) . '%',
+			$wpdb->esc_like( '_transient_timeout_gmw_verify_license_keys' ) . '%',
+			$wpdb->esc_like( '_transient_gmw_extensions_feed' ) . '%',
+			$wpdb->esc_like( '_transient_timeout_gmw_extensions_feed' ) . '%'
+		)
+	);
 }

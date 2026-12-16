@@ -1,6 +1,23 @@
-/** Styles only the GEO my WP autocomplete dropdown. */
+/** Styles for GEO my WP autocomplete fields and suggestions. */
 .gmw-has-autocomplete {
 	position: relative;
+}
+
+.gmw-has-autocomplete > input[aria-busy="true"] {
+	cursor: progress;
+	box-shadow: inset 0 -3px 0 currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.gmw-has-autocomplete > input[aria-busy="true"] {
+		animation: gmw-autocomplete-pending 0.8s ease-in-out infinite alternate;
+	}
+
+	@keyframes gmw-autocomplete-pending {
+		to {
+			box-shadow: inset 0 -1px 0 transparent;
+		}
+	}
 }
 
 /* Scope dropdown styles to autocomplete-owned elements. */

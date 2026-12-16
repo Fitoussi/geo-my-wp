@@ -13,16 +13,53 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Export/Import tab output
+ * Check whether a reset may also deactivate GEO my WP.
  *
- * @access public
+ * @since 4.5.5.8
+ *
+ * @return bool
+ */
+function gmw_reset_can_deactivate_plugin() {
+
+	if ( ! current_user_can( 'deactivate_plugin', GMW_BASENAME ) ) {
+		return false;
+	}
+
+	if ( is_multisite() && is_plugin_active_for_network( GMW_BASENAME ) ) {
+		return current_user_can( 'manage_network_plugins' );
+	}
+
+	return true;
+}
+
+/**
+ * Require network permission when the reset targets the shared location tables.
+ *
+ * @since 4.5.5.8
+ *
+ * @return bool
+ */
+function gmw_reset_can_remove_location_tables() {
+	global $wpdb;
+
+	return ! is_multisite() || $wpdb->prefix !== $wpdb->base_prefix || current_user_can( 'manage_network_options' );
+}
+
+/**
+ * Display the Reset tab for users who can manage site settings.
  *
  * @since 2.5
  *
- * @author Eyal Fitoussi
+ * @return void
  */
 function gmw_reset_tab() {
-?>
+
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+
+	$can_remove_location_tables = gmw_reset_can_remove_location_tables();
+	?>
 	<?php do_action( 'gmw_reset_gmw_tab_top' ); ?>
 
 	<?php do_action( 'gmw_reset_gmw_tab_before_uninstall' ); ?>
@@ -56,20 +93,22 @@ function gmw_reset_tab() {
 
 					<div class="gmw-settings-panel-field">
 
-						<h4><?php esc_html_e( 'Check this checkbox to completely remove GEO my WP and all of its data:', 'geo-my-wp' ); ?></h4>
+						<?php if ( $can_remove_location_tables && gmw_reset_can_deactivate_plugin() ) { ?>
+							<h4><?php esc_html_e( 'Check this checkbox to completely remove GEO my WP and all of its data:', 'geo-my-wp' ); ?></h4>
 
-						<p>
-							<input
-								type="checkbox"
-								class="gmw-reset-item"
-								name="gmw_reset_items[]"
-								value="uninstall"
-								onchange="if ( jQuery( this ).is( ':checked' ) ) { jQuery( this ).closest( 'form' ).find( '.gmw-reset-item' ).prop( 'checked', true ); } else { jQuery( this ).closest( 'form' ).find( '.gmw-reset-item' ).prop( 'checked', false ); }"
-							/>
-							<?php esc_html_e( 'Completely uninstall and deactivate GEO my WP', 'geo-my-wp' ); ?>
-						</p>
+							<p>
+								<input
+									type="checkbox"
+									class="gmw-reset-item"
+									name="gmw_reset_items[]"
+									value="uninstall"
+									onchange="if ( jQuery( this ).is( ':checked' ) ) { jQuery( this ).closest( 'form' ).find( '.gmw-reset-item' ).prop( 'checked', true ); } else { jQuery( this ).closest( 'form' ).find( '.gmw-reset-item' ).prop( 'checked', false ); }"
+								/>
+								<?php esc_html_e( 'Completely uninstall and deactivate GEO my WP', 'geo-my-wp' ); ?>
+							</p>
+						<?php } ?>
 
-						<h4><?php esc_html_e( "Or check the checkboxes of the individual items that you would like to remove then click the \"Remove Data\" button:", 'geo-my-wp' ); ?></h4>
+						<h4><?php esc_html_e( 'Select the items to remove, then click "Remove Data".', 'geo-my-wp' ); ?></h4>
 						<p>
 							<input type="checkbox" class="gmw-reset-item" name="gmw_reset_items[]" value="settings" />
 							<?php esc_html_e( 'GEO my WP\'s settings', 'geo-my-wp' ); ?>
@@ -108,8 +147,7 @@ function gmw_reset_tab() {
 						//look for places_locator table
 						$locations_table = $wpdb->get_results( "SHOW TABLES LIKE '{$wpdb->prefix}gmw_locations'", ARRAY_A );
 
-						//if table exists make it avaliable for uninstallation
-						if ( count( $locations_table ) != 0 ) {
+						if ( $can_remove_location_tables && ! empty( $locations_table ) ) {
 						?>
 							<p>
 								<input
@@ -127,8 +165,7 @@ function gmw_reset_tab() {
 						//look for places_locator table
 						$locaitonmeta_table = $wpdb->get_results( "SHOW TABLES LIKE '{$wpdb->prefix}gmw_locationmeta'", ARRAY_A );
 
-						//if table exists make it avaliable for uninstallation
-						if ( count( $locaitonmeta_table ) != 0 ) {
+						if ( $can_remove_location_tables && ! empty( $locaitonmeta_table ) ) {
 						?>
 							<p>
 								<input
@@ -189,35 +226,67 @@ function gmw_reset_data_notice_message( $messages ) {
 add_filter( 'gmw_admin_notices_messages', 'gmw_reset_data_notice_message' );
 
 /**
- * Clear GMW data
+ * Clear the selected GEO my WP data.
  *
  * @since 2.5
+ *
  * @return void
  */
 function gmw_reset_data() {
 
-	// make sure at least one item is checked.
-	if ( empty( $_POST['gmw_reset_items'] ) ) {
-		wp_die( esc_html__( "You must check at least one checkbox of an item that you'd like to clear.", 'geo-my-wp' ) );
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html__( 'You are not allowed to remove GEO my WP data.', 'geo-my-wp' ), 403 );
 	}
 
-	// look for nonce.
-	if ( empty( $_POST['gmw_reset_data_nonce'] ) ) {
-		wp_die( esc_html__( 'Cheatin\' eh?!', 'geo-my-wp' ) );
+	if ( ! isset( $_SERVER['REQUEST_METHOD'], $_POST['gmw_action'] ) || 'POST' !== $_SERVER['REQUEST_METHOD'] || 'reset_data' !== $_POST['gmw_action'] ) {
+		return;
 	}
 
-	// varify nonce.
-	if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['gmw_reset_data_nonce'] ) ), 'gmw_reset_data_nonce' ) ) {
-		wp_die( esc_html__( 'Cheatin\' eh?!', 'geo-my-wp' ) );
+	if (
+		! isset( $_POST['gmw_reset_data_nonce'] )
+		|| ! is_string( $_POST['gmw_reset_data_nonce'] )
+		|| ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['gmw_reset_data_nonce'] ) ), 'gmw_reset_data_nonce' )
+	) {
+		wp_die( esc_html__( 'The reset request could not be verified.', 'geo-my-wp' ), 403 );
+	}
+
+	if ( empty( $_POST['gmw_reset_items'] ) || ! is_array( $_POST['gmw_reset_items'] ) ) {
+		wp_die( esc_html__( "You must check at least one checkbox of an item that you'd like to clear.", 'geo-my-wp' ), 400 );
+	}
+
+	$items         = wp_unslash( $_POST['gmw_reset_items'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each item must match an exact allowed value below.
+	$allowed_items = [
+		'settings',
+		'forms',
+		'licenses',
+		'locations_table',
+		'locationmeta_table',
+		'uninstall',
+	];
+
+	foreach ( $items as $item ) {
+
+		if ( ! in_array( $item, $allowed_items, true ) ) {
+			wp_die( esc_html__( 'Invalid reset selection.', 'geo-my-wp' ), 400 );
+		}
+	}
+
+	// Verify every permission before removing any data from a combined request.
+	if ( ( in_array( 'locations_table', $items, true ) || in_array( 'locationmeta_table', $items, true ) ) && ! gmw_reset_can_remove_location_tables() ) {
+		wp_die( esc_html__( 'You are not allowed to remove shared location tables.', 'geo-my-wp' ), 403 );
+	}
+
+	if ( in_array( 'uninstall', $items, true ) && ! gmw_reset_can_deactivate_plugin() ) {
+		wp_die( esc_html__( 'You are not allowed to deactivate GEO my WP.', 'geo-my-wp' ), 403 );
 	}
 
 	// clear settings.
-	if ( in_array( 'settings', $_POST['gmw_reset_items'], true ) ) {
+	if ( in_array( 'settings', $items, true ) ) {
 		delete_option( 'gmw_options' );
 	}
 
 	// clear forms.
-	if ( in_array( 'forms', $_POST['gmw_reset_items'], true ) ) {
+	if ( in_array( 'forms', $items, true ) ) {
 
 		global $wpdb;
 
@@ -227,14 +296,14 @@ function gmw_reset_data() {
 		$wpdb->query( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 	}
 
-	// clear licensess.
-	if ( in_array( 'licenses', $_POST['gmw_reset_items'], true ) ) {
+	// Clear license data.
+	if ( in_array( 'licenses', $items, true ) ) {
 		delete_option( 'gmw_license_keys' );
 		delete_option( 'gmw_premium_plugin_status' );
 	}
 
-	// clear posts table.
-	if ( in_array( 'locations_table', $_POST['gmw_reset_items'], true ) ) {
+	// Clear locations.
+	if ( in_array( 'locations_table', $items, true ) ) {
 
 		global $wpdb;
 
@@ -244,8 +313,8 @@ function gmw_reset_data() {
 		$wpdb->query( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 	}
 
-	// clear members table.
-	if ( in_array( 'locationmeta_table', $_POST['gmw_reset_items'], true ) ) {
+	// Clear location metadata.
+	if ( in_array( 'locationmeta_table', $items, true ) ) {
 
 		global $wpdb;
 
@@ -258,7 +327,7 @@ function gmw_reset_data() {
 	$page = 'admin.php?page=gmw-tools&tab=reset_gmw&gmw_notice=reset_gmw_data&gmw_notice_status=updated';
 
 	// deactivate GEO my WP.
-	if ( in_array( 'uninstall', $_POST['gmw_reset_items'], true ) ) {
+	if ( in_array( 'uninstall', $items, true ) ) {
 
 		$page = 'index.php';
 
