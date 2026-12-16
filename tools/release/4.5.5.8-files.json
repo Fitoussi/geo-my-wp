@@ -109,6 +109,7 @@
   "assets/lib/select2/css/select2.min.css",
   "assets/lib/select2/js/select2.full.js",
   "assets/lib/select2/js/select2.full.min.js",
+  "changelog.txt",
   "geo-my-wp.php",
   "gmw-logo.png",
   "includes/address-autocomplete/assets/css/address-autocomplete.css",
