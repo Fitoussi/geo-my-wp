@@ -8,3 +8,7 @@
 *.webp binary
 *.ico binary
 *.zip binary
+
+# Keep the GitHub overview and its screenshots out of source archives.
+/README.md export-ignore
+/.github/images export-ignore
