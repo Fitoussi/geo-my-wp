@@ -9,8 +9,6 @@
         "issues": "https://geomywp.com/support"
     },
     "config": {
-        "disable-tls": true,
-        "secure-http": false,
         "allow-plugins": {
           "composer/installers": true
         }

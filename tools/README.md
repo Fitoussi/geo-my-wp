@@ -46,19 +46,17 @@ preservation of unrelated settings. It does not load or write a WordPress site.
 
 ## Autocomplete asset build
 
-When the checkout provides the build:autocomplete script, install the locked
-Node dependencies and build the contained autocomplete assets from the plugin root:
+From the plugin root, install the locked Node dependencies and run the build.
 
 ```sh
 npm ci
-npm run build:autocomplete
+npm run build
 ```
 
-This command builds the contained autocomplete JavaScript and CSS and minifies
-the affected core and Location Form JavaScript callers. It does not rebuild the
-entire legacy asset pipeline. Check package.json for the commands available in
-your checkout; the full npm run build command requires build.js to be present.
-Review generated changes before committing.
+On the 4.x maintenance branch, `npm run build` runs `npm run build:autocomplete`.
+Both commands build the autocomplete JavaScript and CSS and minify the core
+and Location Form scripts that call autocomplete. They leave all other assets
+untouched. Review generated changes before committing.
 
 ## Editor integration
 
